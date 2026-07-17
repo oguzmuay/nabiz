@@ -1,0 +1,88 @@
+# Nabiz — ALTYAPI
+#
+# Yalnizca dis bagimliliklar: PostgreSQL + Redis + NATS. Uygulama yok.
+# Uygulamalar icin: ../deploy/docker-compose.yml
+#
+#   docker compose -f infrastructure/docker-compose.yml up -d
+#
+# Bu dosya `nabiz-net` agini ve named volume'lari OLUSTURAN taraftir; deploy
+# tarafi ayni agi `external: true` ile kullanir. Yani once altyapi ayaga kalkar.
+#
+# Lokal gelistirmede portlar host'a aciktir: `./mvnw spring-boot:run` ile
+# uygulamayi IDE'den kosarken altyapiya localhost uzerinden baglanabilesin diye
+# (application.yaml'daki default'lar tam olarak bunlar).
+
+name: nabiz-infra
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nabiz-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nabiz}
+      POSTGRES_USER: ${POSTGRES_USER:-nabiz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nabiz}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Uygulamalar ayri bir compose projesinde oldugu icin `depends_on:
+      # service_healthy` ile buraya baglanamazlar — bu healthcheck `up -d`nin
+      # ne zaman "hazir" dedigini ve operatorun ne gordugunu belirler.
+      # Uygulama tarafinda hazir-olmama durumu `restart: unless-stopped` ile
+      # tolere ediliyor.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nabiz} -d ${POSTGRES_DB:-nabiz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: nabiz-redis
+    # Redis burada YALNIZCA cache (Karar 7). Kritik dogruluk garantileri (F1
+    # stok, F6 koordinasyon) Redis'e bagli degil — bu yuzden persistence
+    # kapali; Redis'i kaybetmek veri kaybi degil, yalnizca soguk cache demek.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  nats:
+    image: nats:2.10-alpine
+    container_name: nabiz-nats
+    # -m 8222: HTTP monitoring portu, healthcheck bu uctan besleniyor.
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "${NATS_PORT:-4222}:4222"   # client
+      - "${NATS_MONITOR_PORT:-8222}:8222"   # monitoring
+    healthcheck:
+      # Monitoring ucundaki /healthz. (nats-server --signal KULLANMA: ldm sinyali
+      # saglik sormaz, sunucuyu lame-duck moda alip kapatir.)
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+networks:
+  nabiz-net:
+    name: nabiz-net
+    driver: bridge
+
+volumes:
+  postgres-data:
+    name: nabiz-postgres-data

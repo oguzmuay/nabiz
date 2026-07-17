@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.caffeine</groupId>
+        <artifactId>nabiz-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>nabiz-nats-consumer</artifactId>
+    <name>nabiz-nats-consumer</name>
+    <description>Siparis olaylarini dinleyen, tekrar gelen olayi fark edip loglayan tuketici (F5)</description>
+
+    <dependencies>
+        <!--
+          Tuketici, nabiz-app'in sema/entity'lerini PAYLASMAZ. Kendi semasinda
+          (nabiz_consumer) yalnizca dedup tablosunu tutar — LIMITATIONS §4'un
+          "ayri servis, kendi veritabaninda dedup tablosu" tarifi.
+          Bu yuzden JPA degil, duz JdbcTemplate yeterli.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.nats</groupId>
+            <artifactId>jnats</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

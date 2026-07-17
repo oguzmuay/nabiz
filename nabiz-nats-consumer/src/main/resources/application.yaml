@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: nabiz-nats-consumer
+
+  main:
+    # Bu servis HTTP sunmuyor, yalnizca NATS dinliyor.
+    web-application-type: none
+    # web-application-type=none olunca context refresh edilir edilmez JVM
+    # kapanirdi; keep-alive JVM'i ayakta tutar. NATS client thread'lerinin
+    # non-daemon olusuna guvenmek yerine bunu acikca soyluyoruz.
+    keep-alive: true
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nabiz}
+    username: ${DB_USERNAME:nabiz}
+    password: ${DB_PASSWORD:nabiz}
+    hikari:
+      # Tuketici yalnizca kucuk dedup INSERT'leri yapiyor; genis pool gereksiz.
+      maximum-pool-size: 5
+
+  sql:
+    init:
+      # Tuketicinin tek tablosu var ve semasini kendisi kuruyor. nabiz-app'in
+      # Flyway'i (TODO B2) bu semaya dokunmaz — servisler semalarini paylasmiyor.
+      mode: always
+
+nabiz:
+  nats:
+    url: ${NATS_URL:nats://localhost:4222}
+    # nabiz-app'teki outbox relay ile ayni olmak zorunda (Karar 8).
+    subject: ${NATS_SUBJECT:orders.created}
+    queue-group: ${NATS_QUEUE_GROUP:nabiz-order-consumers}
+
+logging:
+  level:
+    com.caffeine.nabiz.consumer: INFO
