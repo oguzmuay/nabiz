@@ -1,7 +1,8 @@
 package com.caffeine.nabiz.model;
 
-// RESERVED (stok dusuldu, odeme bekliyor) → PAID | CANCELLED.
-// F6: 10 dk icinde PAID olmayan RESERVED iptal edilir, stok iade edilir.
+// Order yalnizca odeme aninda olusur (Karar 14): PAID dogar. Rezervasyon/iptal
+// akisi Basket'e tasindi (bkz. BasketItemStatus). CANCELLED odeme sonrasi olasi
+// iade/ret icin durur; RESERVED artik sepet akisinda kullanilmaz.
 public enum OrderStatus {
     RESERVED,
     PAID,

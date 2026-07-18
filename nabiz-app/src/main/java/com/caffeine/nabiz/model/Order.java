@@ -9,7 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 // 'order' PostgreSQL'de rezerve kelime; tablo adi tirnaklanir.
-//TODO: Burasi musterinin basket'i gibide davraniyor o yuzden degisebilir.
+// Yalnizca odeme aninda olusur (Karar 14): rezervasyon/sepet Basket'e tasindi,
+// bu tablo artik degismez odeme gecmisidir.
 @Entity
 @Table(name = "\"order\"")
 @Getter
@@ -28,7 +29,8 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status;
 
-    // F6 (10 dk rezervasyon suresi) ve F7 (gunun siparisleri) bu alana dayanir.
+    // F7 (gunun siparisleri) bu alana dayanir. F6 rezervasyon suresi artik
+    // BasketItem'da (Karar 14b); Order odeme aninda dogdugu icin PAID baslar.
     @Column(nullable = false)
     private Instant createdAt;
 

@@ -11,7 +11,8 @@ spring:
 
   jpa:
     open-in-view: false
-    # ddl-auto burada bilerek ayarlanmadi: sema Flyway ile kurulacak
+    hibernate:
+      ddl-auto: validate
 
   data:
     redis:
