@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,15 +14,15 @@ import java.util.List;
 @Table(name = "\"order\"")
 @Getter
 @Setter
-public class Order {
+public class Order extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -31,9 +30,6 @@ public class Order {
 
     // F7 (gunun siparisleri) bu alana dayanir. F6 rezervasyon suresi artik
     // BasketItem'da (Karar 14b); Order odeme aninda dogdugu icin PAID baslar.
-    @Column(nullable = false)
-    private Instant createdAt;
-
     // Siparis + kalemleri tek transaction'da yazilir; PERSIST cascade bunu saglar.
     // Toplam tutar saklanmaz, kalemlerin snapshot'larindan turetilir.
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)

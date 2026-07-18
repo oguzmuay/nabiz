@@ -1,6 +1,8 @@
-package com.caffeine.nabiz.web.dto;
+package com.caffeine.nabiz.model.dto;
 
 import com.caffeine.nabiz.model.CampaignType;
+import com.caffeine.nabiz.model.ProductCategory;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -15,7 +17,7 @@ import java.time.Instant;
 public record CampaignRow(
         Long campaignId,
         String productName,
-        String category,
+        ProductCategory category,
         String campaignName,
         String description,
         CampaignType type,
@@ -25,6 +27,7 @@ public record CampaignRow(
         Instant startsAt,
         Instant endsAt) {
 
+    @JsonProperty
     public BigDecimal effectivePrice() {
         BigDecimal price = switch (type) {
             case PERCENTAGE_DISCOUNT -> basePrice.multiply(BigDecimal.ONE.subtract(discountValue.movePointLeft(2)));
@@ -34,13 +37,20 @@ public record CampaignRow(
         return price.setScale(2, RoundingMode.HALF_UP);
     }
 
+    @JsonProperty
     public boolean soldOut() {
         return remaining <= 0;
     }
 
     // Vitrinde "aktif mi": zaman penceresi icinde ve stok var.
+    @JsonProperty
     public boolean active() {
         Instant now = Instant.now();
         return !soldOut() && !now.isBefore(startsAt) && !now.isAfter(endsAt);
+    }
+
+    @JsonProperty
+    public String categoryLabel() {
+        return category.getTr();
     }
 }

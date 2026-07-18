@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
 import java.time.LocalDate;
 
 // Gun sonu rapor basligi (demo placeholder - Karar 15). Su an yalnizca basligi
@@ -14,7 +13,7 @@ import java.time.LocalDate;
 @Entity
 @Getter
 @Setter
-public class Report {
+public class Report extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,9 +26,6 @@ public class Report {
     // icin (SQL CHECK gecerli degerleri sinirlar). F7'de enum'a yukseltilebilir.
     @Column(nullable = false)
     private String status;
-
-    @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
 
     @Column(name = "created_by", nullable = false)
     private String createdBy;

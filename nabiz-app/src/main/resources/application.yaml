@@ -20,6 +20,12 @@ spring:
       port: ${REDIS_PORT:6379}
 
 nabiz:
+  basket-expiration:
+    timeout: ${BASKET_EXPIRATION_TIMEOUT:PT10M}
+    batch-size: ${BASKET_EXPIRATION_BATCH_SIZE:500}
+    max-batches-per-run: ${BASKET_EXPIRATION_MAX_BATCHES_PER_RUN:10}
+    schedule-delay: ${BASKET_EXPIRATION_SCHEDULE_DELAY:PT1M}
+
   nats:
     url: ${NATS_URL:nats://localhost:4222}
     # nabiz-nats-consumer ile ayni olmak zorunda (Karar 8).

@@ -25,7 +25,8 @@ public class Product {
 
     // Asagidaki uc alan F2 fiyat kurallarinin okudugu niteliklerdir; kurallar
     // entity gormez, PricingContext record'una tasinir (Karar 5a).
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private ProductCategory category;
     private String originCountry;
     private String sellerId;
 

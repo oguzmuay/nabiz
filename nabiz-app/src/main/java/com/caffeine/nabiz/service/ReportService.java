@@ -5,7 +5,6 @@ import com.caffeine.nabiz.repository.ReportRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +29,6 @@ public class ReportService {
         Report report = new Report();
         report.setReportDate(LocalDate.now());
         report.setStatus("PLACEHOLDER");
-        report.setCreatedAt(Instant.now());
         report.setCreatedBy(createdBy);
         return reportRepository.save(report);
     }

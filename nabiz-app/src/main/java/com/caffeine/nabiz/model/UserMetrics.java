@@ -10,32 +10,27 @@ import java.time.Instant;
 @Entity
 @Getter
 @Setter
-public class CustomerMetrics {
+public class UserMetrics {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 1-1 Customer. Metrikler her sipariste degisir; kimligi tasiyan Customer
-    // satirini her sipariste kilitlememek icin ayri tabloda (Stock ile ayni desen).
+    // Sik guncellenen metrikleri kullanici kimlik satirindan ayri tutar.
     @OneToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", unique = true, nullable = false)
-    private Customer customer;
+    @JoinColumn(name = "user_id", unique = true, nullable = false)
+    private AppUser user;
 
-    // --- Senkron artimli (siparis aninda guncellenir)
     @Column(nullable = false)
     private long totalOrders;
 
     @Column(nullable = false, precision = 19, scale = 4)
     private BigDecimal totalSpent = BigDecimal.ZERO;
 
-    // --- Gece batch: pencere/tercih alanlari (provisional
     @Column(precision = 19, scale = 4)
     private BigDecimal windowSpent;
 
     private String preferredCategory;
 
-    // Batch'in bu satiri en son ne zaman hesapladigi.
     private Instant lastComputedAt;
-
 }

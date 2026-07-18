@@ -5,9 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-// Login akisi kullaniciyi username ile yukler (UserDetailsService). Customer
-// baglantisini da kullandigimiz icin ilerde fetch join gerekebilir; simdilik
-// LAZY erisim login sonrasi tek seferlik oldugu icin yeterli.
+// Kimlik dogrulama ve domain islemleri ayni kullanici kaydini kullanir.
 public interface UserRepository extends JpaRepository<AppUser, Long> {
     Optional<AppUser> findByUsername(String username);
+
+    Optional<AppUser> findByEmail(String email);
 }

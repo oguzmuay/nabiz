@@ -2,37 +2,59 @@
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <title>Rapor detayi — Nabiz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Rapor detayı — Nabız</title>
     <link rel="stylesheet" th:href="@{/css/app.css}"/>
 </head>
 <body>
 <header th:replace="~{fragments/nav :: nav}"></header>
-<main>
-    <p><a th:href="@{/admin/reports}">&larr; Raporlar</a></p>
+<main class="app-shell">
+    <a class="back-link" th:href="@{/admin/reports}"><span aria-hidden="true">←</span> Raporlara dön</a>
 
-    <div th:if="${report == null}">
-        <p class="muted">Rapor bulunamadi.</p>
+    <div id="report-loading" class="card loading-state" role="status">Rapor yükleniyor…</div>
+
+    <div id="report-missing" class="card empty-state" hidden>
+        <span class="empty-icon" aria-hidden="true">!</span>
+        <h2>Rapor bulunamadı</h2>
+        <p>İstenen rapor silinmiş veya hiç oluşturulmamış olabilir.</p>
     </div>
 
-    <div th:if="${report != null}">
-        <div class="note" th:if="${created}">Rapor olusturuldu.</div>
+    <div id="report-content" hidden>
+        <div id="report-feedback" hidden></div>
 
-        <h1>Rapor #<span th:text="${report.id}">0</span></h1>
-        <table style="margin-bottom:1.2rem">
-            <tbody>
-            <tr><th>Tarih</th><td th:text="${report.reportDate}">2026-07-18</td></tr>
-            <tr><th>Durum</th><td><span class="badge reserved" th:text="${report.status}">PLACEHOLDER</span></td></tr>
-            <tr><th>Olusturulma</th><td th:text="${report.createdAt}">tarih</td></tr>
-            <tr><th>Olusturan</th><td th:text="${report.createdBy}">admin</td></tr>
-            </tbody>
-        </table>
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Rapor detayı</p>
+                <h1 id="report-title" class="page-title">Rapor</h1>
+                <p class="page-description">Gün sonu raporunun kimlik, durum ve oluşturulma bilgileri.</p>
+            </div>
+        </div>
 
-        <h2 style="font-size:1.1rem">Urun bazli ozet</h2>
-        <p class="note">
-            Kalemler henuz uretilmiyor. Gercek F7 (Karar 10/11) urun bazli adet, ciro ve
-            marj satirlarini virtual-thread fan-out ile, kalem basi hata izolasyonuyla dolduracak.
-        </p>
+        <section class="detail-grid" aria-label="Rapor bilgileri">
+            <div class="detail-item">
+                <span class="meta-label">Rapor tarihi</span>
+                <span id="report-date" class="detail-value">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="meta-label">Durum</span>
+                <span class="detail-value"><span id="report-status" class="badge reserved">-</span></span>
+            </div>
+            <div class="detail-item">
+                <span class="meta-label">Oluşturulma</span>
+                <span id="report-created-at" class="detail-value">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="meta-label">Oluşturan</span>
+                <span id="report-created-by" class="detail-value">-</span>
+            </div>
+        </section>
+
+        <h2 class="section-heading">Ürün bazlı özet</h2>
+        <div class="notice">
+            Ürün bazlı adet, ciro ve marj satırları raporlama akışı tamamlandığında bu bölümde gösterilecektir.
+        </div>
     </div>
 </main>
+<script type="module" th:src="@{/js/report-detail.js}"></script>
 </body>
 </html>

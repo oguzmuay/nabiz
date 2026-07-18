@@ -1,56 +1,72 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/>
-    <title>Kampanyalar — Nabiz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Kampanyalar — Nabız</title>
     <link rel="stylesheet" th:href="@{/css/app.css}"/>
 </head>
 <body>
 <header th:replace="~{fragments/nav :: nav}"></header>
-<main>
-    <h1>Kampanyali urunler</h1>
+<main class="app-shell">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Fırsat merkezi</p>
+            <h1 class="page-title">Kampanyalı ürünler</h1>
+            <p class="page-description">Aktif kampanyaları, güncel fiyatları ve kalan stokları tek ekrandan takip edin.</p>
+        </div>
+        <div class="page-actions" sec:authorize="hasRole('ADMIN')">
+            <a class="btn" th:href="@{/admin/campaigns/new}">Yeni kampanya</a>
+        </div>
+    </div>
 
-    <p class="note">
-        Bu ekran salt-okunurdur. "Sepete ekle" rezervasyon yazma yoludur (F1/Karar 6) ve
-        gercek reserve mantigi uygulaninca aktiflesecektir.
-    </p>
+    <div id="campaign-feedback" hidden></div>
+    <div id="admin-campaign-actions" sec:authorize="hasRole('ADMIN')" hidden></div>
+    <div id="user-campaign-actions" sec:authorize="hasRole('USER')" hidden></div>
 
-    <table>
-        <thead>
-        <tr>
-            <th>Urun</th>
-            <th>Kategori</th>
-            <th>Kampanya</th>
-            <th>Tur</th>
-            <th>Etiket fiyati</th>
-            <th>Kalan stok</th>
-            <th>Durum</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="c : ${campaigns}">
-            <td th:text="${c.productName()}">Urun</td>
-            <td class="muted" th:text="${c.category()}">Kategori</td>
-            <td th:text="${c.campaignName()}">Kampanya</td>
-            <td class="muted" th:text="${c.type()}">TUR</td>
-            <td th:text="${#numbers.formatDecimal(c.effectivePrice(), 1, 2)} + ' ₺'">0,00 ₺</td>
-            <td th:text="${c.remaining()}">0</td>
-            <td>
-                <span th:if="${c.soldOut()}" class="badge cancelled">Tukendi</span>
-                <span th:unless="${c.soldOut()}" th:classappend="${c.active()} ? 'paid' : 'reserved'"
-                      class="badge" th:text="${c.active()} ? 'Aktif' : 'Pasif'">Aktif</span>
-            </td>
-            <td>
-                <!-- Display-only: F1 gelince buraya /baskets/reserve'e POST eden bir form baglanacak. -->
-                <button class="btn" type="button" disabled>Sepete ekle</button>
-            </td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(campaigns)}">
-            <td colspan="8" class="muted">Kampanya yok.</td>
-        </tr>
-        </tbody>
-    </table>
+    <div class="notice" sec:authorize="hasRole('USER')">
+        Kampanya ve stok bilgileri REST servisinden yüklenir. Aktif kampanyaları doğrudan sepetinize ekleyebilirsiniz.
+    </div>
+    <div class="notice" sec:authorize="hasRole('ADMIN')">
+        Kampanya ve stok bilgileri REST servisinden yüklenir. Yönetici hesabıyla kampanyaları düzenleyebilirsiniz.
+    </div>
+
+    <section class="card" aria-labelledby="campaign-list-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="campaign-list-title">Kampanya listesi</h2>
+                <p class="card-subtitle">Fiyat ve stok bilgileri anlık veriler üzerinden gösterilir.</p>
+            </div>
+        </div>
+        <div id="campaign-loading" class="loading-state" role="status">Kampanyalar yükleniyor…</div>
+        <div id="campaign-table" class="table-wrap" hidden>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th>Kampanya</th>
+                    <th>Tür</th>
+                    <th>İndirim</th>
+                    <th>Liste fiyatı</th>
+                    <th>Kampanyalı fiyat</th>
+                    <th>Başlangıç</th>
+                    <th>Bitiş</th>
+                    <th>Kalan stok</th>
+                    <th>Durum</th>
+                    <th><span class="sr-only">İşlem</span></th>
+                </tr>
+                </thead>
+                <tbody id="campaign-rows"></tbody>
+            </table>
+        </div>
+        <div id="campaign-empty" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">%</span>
+            <h2>Aktif kampanya bulunmuyor</h2>
+            <p>Yeni kampanyalar yayınlandığında burada listelenecek.</p>
+        </div>
+    </section>
 </main>
+<script type="module" th:src="@{/js/campaigns.js}"></script>
 </body>
 </html>

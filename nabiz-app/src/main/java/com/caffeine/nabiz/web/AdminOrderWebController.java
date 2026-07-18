@@ -1,7 +1,6 @@
 package com.caffeine.nabiz.web;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -11,15 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/admin")
 public class AdminOrderWebController {
 
-    private final OrderViewService orderViewService;
-
-    public AdminOrderWebController(OrderViewService orderViewService) {
-        this.orderViewService = orderViewService;
-    }
-
     @GetMapping("/orders")
-    public String orders(Model model) {
-        model.addAttribute("orders", orderViewService.listAll());
+    public String orders() {
         return "admin/orders";
     }
 }

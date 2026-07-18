@@ -7,9 +7,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Login sirasinda kullaniciyi username ile yukler. Customer LAZY oldugu icin
-// principal olusturulurken erisiliyor; @Transactional bu erisimin session icinde
-// kalmasini saglar (open-in-view: false).
+// Login sirasinda tek domain kullanicisini username ile yukler.
 @Service
 public class AppUserDetailsService implements UserDetailsService {
 

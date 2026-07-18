@@ -60,6 +60,27 @@ services:
       - nabiz-net
     restart: unless-stopped
 
+  # Tek atimlik seed. Sema Flyway'in oldugu icin bu container onu OLUSTURMAZ,
+  # hazir olmasini bekler (seed-entrypoint.sh), sonra bir kez seed.sql'i basar.
+  # `docker compose up` ile birlikte kalkar; isini bitirip cikar (restart: no),
+  # tekrar kosulunca veri varsa atlar (idempotent). Ayni postgres/redis/nats
+  # imajini paylasmaz — yalniz psql lazim, o yuzden postgres:16-alpine.
+  nabiz-seeder:
+    image: postgres:16-alpine
+    environment:
+      # psql bu standart degiskenleri okur; ayrica -h/-U gerekmez.
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-nabiz}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-nabiz}
+      PGDATABASE: ${POSTGRES_DB:-nabiz}
+    volumes:
+      - ./seed:/seed:ro
+    entrypoint: ["/bin/sh", "/seed/seed-entrypoint.sh"]
+    networks:
+      - nabiz-net
+    # depends_on YOK: postgres ayri compose projesinde; bekleme dongusu tolere eder.
+    restart: "no"
+
 networks:
   # Altyapi compose'unun olusturdugu ag. Once onu ayaga kaldirmadan bu dosya
   # `network nabiz-net declared as external, but could not be found` ile duser —

@@ -1,18 +1,19 @@
 package com.caffeine.nabiz.security;
 
 import com.caffeine.nabiz.model.AppUser;
+import lombok.Getter;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
 import java.util.List;
 
-// Spring'in User'ini genisletir; ekstra olarak customerId tasir. Boylece web
+// Spring'in User'ini genisletir; domain kullanicisinin id'sini de tasir. Boylece web
 // controller'lari giris yapan kullaniciyi @AuthenticationPrincipal ile alip
 // dogrudan sepetini/siparislerini sorgulayabilir - ayrica DB'ye gitmeye gerek yok.
-// Admin'in customer'i olmayabilir; o durumda customerId null'dir.
+@Getter
 public class AppUserPrincipal extends User {
 
-    private final Long customerId;
+    private final Long userId;
 
     public AppUserPrincipal(AppUser user) {
         super(user.getUsername(),
@@ -20,10 +21,6 @@ public class AppUserPrincipal extends User {
               user.isEnabled(),
               true, true, true,
               List.of(new SimpleGrantedAuthority(user.getRole().name())));
-        this.customerId = user.getCustomer() == null ? null : user.getCustomer().getId();
-    }
-
-    public Long getCustomerId() {
-        return customerId;
+        this.userId = user.getId();
     }
 }

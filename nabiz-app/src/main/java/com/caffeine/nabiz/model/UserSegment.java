@@ -4,27 +4,26 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-// Elle atanan kalici segmentler. Uniklik DB constraint'inde: bir musteri + segment
-// bir kez atanabilir.
+// Turetilmis segmentlerin gece batch materializasyonu. user_assigned_segment'ten
+// ayri tutulur: batch bu tabloyu bastan uretebilir, elle atamalara dokunmaz.
 @Entity
 @Table(
-        name = "customer_assigned_segment",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"customer_id", "segment"})
+        name = "user_segment",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "segment"})
 )
 @Getter
 @Setter
-public class CustomerAssignedSegment {
+public class UserSegment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Segment segment;
-
 }

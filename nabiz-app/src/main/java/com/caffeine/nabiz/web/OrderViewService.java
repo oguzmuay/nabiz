@@ -1,8 +1,8 @@
 package com.caffeine.nabiz.web;
 
 import com.caffeine.nabiz.repository.OrderRepository;
-import com.caffeine.nabiz.web.dto.OrderItemRow;
-import com.caffeine.nabiz.web.dto.OrderRow;
+import com.caffeine.nabiz.model.dto.OrderItemRow;
+import com.caffeine.nabiz.model.dto.OrderRow;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +25,7 @@ public class OrderViewService {
         return orderRepository.findAllWithItems().stream()
                 .map(o -> new OrderRow(
                         o.getId(),
-                        o.getCustomer().getName(),
+                        o.getUser().getName(),
                         o.getStatus(),
                         o.getCreatedAt(),
                         o.getItems().stream()

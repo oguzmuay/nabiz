@@ -16,7 +16,7 @@ public class OrderController {
     }
 
     @GetMapping("")
-    public void getCustomersOrders(@RequestParam("customerId") Long customerId) {
-        orderService.getCustomersOrders(customerId);
+    public void getUserOrders(@RequestParam("userId") Long userId) {
+        orderService.getUserOrders(userId);
     }
 }

@@ -2,6 +2,7 @@ package com.caffeine.nabiz.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,8 +20,15 @@ public class SecurityConfig {
                         // Login sayfasi ve statik varliklar herkese acik olmali;
                         // aksi halde login'e ulasmadan redirect dongusune girilir.
                         .requestMatchers("/login", "/css/**").permitAll()
+                        // Kampanya yazma REST ucu da yonetim islemidir.
+                        .requestMatchers(HttpMethod.POST, "/campaigns").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/campaigns/**").hasRole("ADMIN")
                         // Yonetim ekranlari (siparisler, raporlar) yalnizca ADMIN.
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
+                        // Admin userId ile hedef kullaniciyi secebilir; USER icin
+                        // controller her zaman principal'daki kimligi kullanir.
+                        .requestMatchers("/basket", "/basket/reserve").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/ui/basket").hasRole("USER")
                         // Kalan her sey (kampanya/sepet ekranlari, REST iskeleti) giris ister.
                         .anyRequest().authenticated())
                 // Ozel login sayfasi; basarili giris kampanya vitrinine yonlendirir.

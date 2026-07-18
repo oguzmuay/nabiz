@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
-// Iskelet: musteriye gore verimli listeleme (F3, p95 hedefli) sonraki fazda eklenecek.
+// Iskelet: kullaniciya gore verimli listeleme (F3, p95 hedefli) sonraki fazda eklenecek.
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     // Admin siparis ekrani (Karar 15, demo): tum siparisler + kalem/urun/kampanya
@@ -15,7 +15,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     // Not: bu F3'un graded verimli yolu DEGIL - demo icin tum siparisleri ceker.
     @Query("""
             SELECT DISTINCT o FROM Order o
-            JOIN FETCH o.customer
+            JOIN FETCH o.user
             JOIN FETCH o.items i
             JOIN FETCH i.product
             JOIN FETCH i.campaign

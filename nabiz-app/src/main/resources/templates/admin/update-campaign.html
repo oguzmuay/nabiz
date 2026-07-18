@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Kampanyayı güncelle — Nabız</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/nav :: nav}"></header>
+<main class="app-shell form-shell">
+    <a class="back-link" th:href="@{/ui/campaigns}">← Kampanyalara dön</a>
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Kampanya yönetimi</p>
+            <h1 class="page-title">Kampanyayı güncelle</h1>
+            <p class="page-description">
+                Kampanya bilgilerini, UTC yayın aralığını ve satışa hazır stok miktarını düzenleyin.
+            </p>
+        </div>
+    </div>
+
+    <div id="campaign-form-feedback" hidden></div>
+
+    <section class="card" aria-labelledby="update-campaign-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="update-campaign-title">Kampanya bilgileri</h2>
+                <p class="card-subtitle">Ürün değiştirilemez. Diğer tüm alanlar zorunludur.</p>
+            </div>
+        </div>
+
+        <form id="campaign-form" th:attr="data-campaign-id=${campaignId}">
+            <div class="card-body form-grid">
+                <div class="field field-full">
+                    <label for="productName">Ürün</label>
+                    <input id="productName" name="productName" type="text" readonly/>
+                    <p class="field-help">Kampanyanın bağlı olduğu ürün güncelleme sırasında değiştirilemez.</p>
+                </div>
+
+                <div class="field">
+                    <label for="name">Kampanya adı</label>
+                    <input id="name" name="name" type="text" maxlength="255" required/>
+                </div>
+
+                <div class="field">
+                    <label for="type">Kampanya türü</label>
+                    <select id="type" name="type" required>
+                        <option value="" disabled>Tür seçin</option>
+                    </select>
+                </div>
+
+                <div class="field field-full">
+                    <label for="description">Açıklama</label>
+                    <textarea id="description" name="description" maxlength="255" rows="4" required></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="discountValue">İndirim değeri</label>
+                    <input id="discountValue" name="discountValue" type="number" min="0" step="0.01" required/>
+                    <p class="field-help">Türe göre yüzde, düşülecek tutar veya doğrudan satış fiyatıdır.</p>
+                </div>
+
+                <div class="field">
+                    <label for="initialStock">Kalan stok</label>
+                    <input id="initialStock" name="initialStock" type="number" min="0" step="1" required/>
+                    <p class="field-help">Kaydettiğiniz değer kampanyanın satışa hazır stok miktarı olur.</p>
+                </div>
+
+                <div class="field">
+                    <label for="startsAt">Başlangıç (UTC)</label>
+                    <input id="startsAt" name="startsAt" type="datetime-local" step="60" required/>
+                </div>
+
+                <div class="field">
+                    <label for="endsAt">Bitiş (UTC)</label>
+                    <input id="endsAt" name="endsAt" type="datetime-local" step="60" required/>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a class="btn btn-secondary" th:href="@{/ui/campaigns}">Vazgeç</a>
+                <button class="btn" type="submit" disabled>Değişiklikleri kaydet</button>
+            </div>
+        </form>
+    </section>
+</main>
+<script type="module" th:src="@{/js/update-campaign.js}"></script>
+</body>
+</html>

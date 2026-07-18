@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
-
 // Sepetteki tek rezervasyon kalemi (Karar 14). OrderItem'a benzer, iki farkla:
 //  1) fiyat snapshot'i TASIMAZ - sepette dururken fiyat canli okunur; snapshot
 //     yalnizca odeme aninda OrderItem'a alinir (Karar 4/14).
@@ -14,7 +12,7 @@ import java.time.Instant;
 @Entity
 @Getter
 @Setter
-public class BasketItem {
+public class BasketItem extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,7 +40,4 @@ public class BasketItem {
 
     // F6: kalem bazli 10 dk penceresi. Bu sure icinde odenmeyen ACTIVE kalem
     // EXPIRED'a cekilir ve adedi kampanya kovasina iade edilir (Karar 9, 14b).
-    @Column(nullable = false)
-    private Instant createdAt;
-
 }

@@ -2,49 +2,60 @@
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <title>Raporlar — Nabiz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Raporlar — Nabız</title>
     <link rel="stylesheet" th:href="@{/css/app.css}"/>
 </head>
 <body>
 <header th:replace="~{fragments/nav :: nav}"></header>
-<main>
-    <h1>Gun sonu raporlari (admin)</h1>
+<main class="app-shell">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Yönetim paneli</p>
+            <h1 class="page-title">Gün sonu raporları</h1>
+            <p class="page-description">Günlük rapor kayıtlarını oluşturun ve geçmiş raporların durumunu takip edin.</p>
+        </div>
+        <div class="page-actions">
+            <button id="create-report" class="btn" type="button">Yeni rapor oluştur</button>
+        </div>
+    </div>
 
-    <p class="note">
-        Rapor uretimi su an placeholder (Karar 15): yalnizca bir baslik satiri olusur,
-        urun bazli satis/marj kalemleri gercek F7 (Karar 10/11) ile gelecek.
-    </p>
+    <div id="report-feedback" hidden></div>
 
-    <!-- th:action CSRF token'ini otomatik ekler. -->
-    <form th:action="@{/admin/reports}" method="post" style="margin-bottom:1.2rem">
-        <button class="btn" type="submit">Rapor olustur</button>
-    </form>
+    <div class="notice">
+        Rapor üretimi şu anda hazırlık aşamasındadır. Ürün bazlı satış ve marj kalemleri raporlama akışı tamamlandığında eklenecektir.
+    </div>
 
-    <table>
-        <thead>
-        <tr>
-            <th>#</th>
-            <th>Tarih</th>
-            <th>Durum</th>
-            <th>Olusturulma</th>
-            <th>Olusturan</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="r : ${reports}">
-            <td th:text="${r.id}">0</td>
-            <td th:text="${r.reportDate}">2026-07-18</td>
-            <td><span class="badge reserved" th:text="${r.status}">PLACEHOLDER</span></td>
-            <td th:text="${r.createdAt}">tarih</td>
-            <td th:text="${r.createdBy}">admin</td>
-            <td><a class="btn" th:href="@{/admin/reports/{id}(id=${r.id})}">Detay</a></td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(reports)}">
-            <td colspan="6" class="muted">Henuz rapor yok.</td>
-        </tr>
-        </tbody>
-    </table>
+    <section class="card" aria-labelledby="report-list-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="report-list-title">Rapor geçmişi</h2>
+                <p class="card-subtitle">En son oluşturulan gün sonu kayıtları.</p>
+            </div>
+        </div>
+        <div id="report-loading" class="loading-state" role="status">Raporlar yükleniyor…</div>
+        <div id="report-table" class="table-wrap" hidden>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Rapor no</th>
+                    <th>Rapor tarihi</th>
+                    <th>Durum</th>
+                    <th>Oluşturulma</th>
+                    <th>Oluşturan</th>
+                    <th><span class="sr-only">İşlem</span></th>
+                </tr>
+                </thead>
+                <tbody id="report-rows"></tbody>
+            </table>
+        </div>
+        <div id="report-empty" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">R</span>
+            <h2>Henüz rapor yok</h2>
+            <p>İlk gün sonu raporunuzu oluşturmak için yukarıdaki butonu kullanın.</p>
+        </div>
+    </section>
 </main>
+<script type="module" th:src="@{/js/admin-reports.js}"></script>
 </body>
 </html>

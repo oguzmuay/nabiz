@@ -1,4 +1,6 @@
-package com.caffeine.nabiz.web.dto;
+package com.caffeine.nabiz.model.dto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -11,6 +13,7 @@ public record OrderItemRow(
         int quantity,
         BigDecimal unitPrice) {
 
+    @JsonProperty
     public BigDecimal lineTotal() {
         return unitPrice.multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP);
     }

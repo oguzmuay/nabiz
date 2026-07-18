@@ -4,10 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-// Uygulama kullanicisi (demo arayuzu - Karar 15). Domain'in Customer'indan ayri
-// tutulur: kimlik dogrulama (login) ile is verisi (musteri) farkli sorumluluklar.
-// Customer'a opsiyonel baglanti, giris yapan kullaniciyi sepeti/siparisleriyle
-// eslestirir; admin bir musteri olmadigi icin bu alan null olabilir.
+// Kimlik dogrulama bilgileri ile kullaniciya ait domain verisinin tek sahibi.
+// Sepet, siparis, metrik ve segment kayitlari dogrudan bu entity'ye baglanir.
 @Entity
 @Getter
 @Setter
@@ -20,6 +18,12 @@ public class AppUser {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
     // Bcrypt hash; ham parola hicbir yerde saklanmaz.
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
@@ -30,9 +34,5 @@ public class AppUser {
 
     @Column(nullable = false)
     private boolean enabled;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
-    private Customer customer;
 
 }
