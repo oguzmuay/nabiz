@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Kampanyalar — Nabiz</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/nav :: nav}"></header>
+<main>
+    <h1>Kampanyali urunler</h1>
+
+    <p class="note">
+        Bu ekran salt-okunurdur. "Sepete ekle" rezervasyon yazma yoludur (F1/Karar 6) ve
+        gercek reserve mantigi uygulaninca aktiflesecektir.
+    </p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Urun</th>
+            <th>Kategori</th>
+            <th>Kampanya</th>
+            <th>Tur</th>
+            <th>Etiket fiyati</th>
+            <th>Kalan stok</th>
+            <th>Durum</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${campaigns}">
+            <td th:text="${c.productName()}">Urun</td>
+            <td class="muted" th:text="${c.category()}">Kategori</td>
+            <td th:text="${c.campaignName()}">Kampanya</td>
+            <td class="muted" th:text="${c.type()}">TUR</td>
+            <td th:text="${#numbers.formatDecimal(c.effectivePrice(), 1, 2)} + ' ₺'">0,00 ₺</td>
+            <td th:text="${c.remaining()}">0</td>
+            <td>
+                <span th:if="${c.soldOut()}" class="badge cancelled">Tukendi</span>
+                <span th:unless="${c.soldOut()}" th:classappend="${c.active()} ? 'paid' : 'reserved'"
+                      class="badge" th:text="${c.active()} ? 'Aktif' : 'Pasif'">Aktif</span>
+            </td>
+            <td>
+                <!-- Display-only: F1 gelince buraya /baskets/reserve'e POST eden bir form baglanacak. -->
+                <button class="btn" type="button" disabled>Sepete ekle</button>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(campaigns)}">
+            <td colspan="8" class="muted">Kampanya yok.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

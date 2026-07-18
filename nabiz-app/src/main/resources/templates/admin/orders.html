@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Siparisler — Nabiz</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/nav :: nav}"></header>
+<main>
+    <h1>Siparisler (admin)</h1>
+
+    <p class="muted" th:if="${#lists.isEmpty(orders)}">Henuz siparis yok.</p>
+
+    <div th:each="o : ${orders}" style="margin-bottom:1.5rem">
+        <table>
+            <thead>
+            <tr>
+                <th>Siparis #<span th:text="${o.orderId()}">0</span></th>
+                <th>Musteri: <span th:text="${o.customerName()}">-</span></th>
+                <th>
+                    <span class="badge"
+                          th:classappend="${o.status().name() == 'PAID'} ? 'paid' : (${o.status().name() == 'RESERVED'} ? 'reserved' : 'cancelled')"
+                          th:text="${o.status()}">DURUM</span>
+                </th>
+                <th th:text="${o.createdAt()}">tarih</th>
+                <th style="text-align:right">Toplam: <span th:text="${#numbers.formatDecimal(o.total(), 1, 2)} + ' ₺'">0,00 ₺</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${o.items()}">
+                <td th:text="${i.productName()}">Urun</td>
+                <td class="muted" th:text="${i.campaignName()}">Kampanya</td>
+                <td>Adet: <span th:text="${i.quantity()}">1</span></td>
+                <td>Birim: <span th:text="${#numbers.formatDecimal(i.unitPrice(), 1, 2)} + ' ₺'">0,00 ₺</span></td>
+                <td style="text-align:right" th:text="${#numbers.formatDecimal(i.lineTotal(), 1, 2)} + ' ₺'">0,00 ₺</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

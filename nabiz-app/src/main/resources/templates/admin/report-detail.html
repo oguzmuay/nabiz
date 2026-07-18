@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Rapor detayi — Nabiz</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/nav :: nav}"></header>
+<main>
+    <p><a th:href="@{/admin/reports}">&larr; Raporlar</a></p>
+
+    <div th:if="${report == null}">
+        <p class="muted">Rapor bulunamadi.</p>
+    </div>
+
+    <div th:if="${report != null}">
+        <div class="note" th:if="${created}">Rapor olusturuldu.</div>
+
+        <h1>Rapor #<span th:text="${report.id}">0</span></h1>
+        <table style="margin-bottom:1.2rem">
+            <tbody>
+            <tr><th>Tarih</th><td th:text="${report.reportDate}">2026-07-18</td></tr>
+            <tr><th>Durum</th><td><span class="badge reserved" th:text="${report.status}">PLACEHOLDER</span></td></tr>
+            <tr><th>Olusturulma</th><td th:text="${report.createdAt}">tarih</td></tr>
+            <tr><th>Olusturan</th><td th:text="${report.createdBy}">admin</td></tr>
+            </tbody>
+        </table>
+
+        <h2 style="font-size:1.1rem">Urun bazli ozet</h2>
+        <p class="note">
+            Kalemler henuz uretilmiyor. Gercek F7 (Karar 10/11) urun bazli adet, ciro ve
+            marj satirlarini virtual-thread fan-out ile, kalem basi hata izolasyonuyla dolduracak.
+        </p>
+    </div>
+</main>
+</body>
+</html>

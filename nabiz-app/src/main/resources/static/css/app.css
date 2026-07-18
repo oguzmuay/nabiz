@@ -1,0 +1,73 @@
+/* Demo arayuzu icin minimal stil (Karar 15). Amac gorsel sadelik; tasarim odev
+   kapsaminda degil. */
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    color: #1c2430;
+    background: #f4f6f9;
+}
+
+header.topbar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.9rem 1.5rem;
+    background: #12263a;
+    color: #fff;
+}
+
+header.topbar .brand { font-weight: 700; font-size: 1.1rem; }
+header.topbar nav { display: flex; gap: 1rem; }
+header.topbar nav a { color: #cdd7e2; text-decoration: none; }
+header.topbar nav a:hover { color: #fff; }
+header.topbar .spacer { margin-left: auto; }
+header.topbar .user { color: #9fb3c8; font-size: 0.9rem; }
+
+.logout-btn {
+    background: transparent;
+    border: 1px solid #4a6076;
+    color: #cdd7e2;
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+main { max-width: 960px; margin: 1.5rem auto; padding: 0 1.5rem; }
+h1 { font-size: 1.4rem; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 6px; overflow: hidden; }
+th, td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid #e5e9ef; }
+th { background: #eef2f6; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; }
+.badge.paid { background: #d7f5df; color: #1a7f37; }
+.badge.reserved { background: #fff3cd; color: #8a6d00; }
+.badge.cancelled { background: #fbdada; color: #b42318; }
+.muted { color: #6b7684; }
+.note { background: #fff6e5; border: 1px solid #ffe1a8; padding: 0.6rem 0.8rem; border-radius: 6px; color: #7a5b00; font-size: 0.9rem; }
+
+.btn {
+    display: inline-block;
+    background: #2456b8;
+    color: #fff;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.btn:hover { background: #1c469a; }
+
+/* Login */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.login-card { background: #fff; padding: 2rem; border-radius: 8px; width: 320px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.login-card h1 { margin-top: 0; text-align: center; }
+.login-card label { display: block; margin: 0.8rem 0 0.3rem; font-size: 0.9rem; }
+.login-card input { width: 100%; padding: 0.5rem; border: 1px solid #cbd3dc; border-radius: 4px; }
+.login-card .btn { width: 100%; margin-top: 1.2rem; }
+.login-error { background: #fbdada; color: #b42318; padding: 0.5rem; border-radius: 4px; font-size: 0.9rem; text-align: center; }
+.login-hint { margin-top: 1rem; font-size: 0.8rem; color: #6b7684; text-align: center; }

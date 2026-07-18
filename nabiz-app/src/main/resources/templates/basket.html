@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Sepet — Nabiz</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/nav :: nav}"></header>
+<main>
+    <h1>Sepetim</h1>
+
+    <p class="note" th:unless="${hasCustomer}">
+        Bu kullanici bir musteriye bagli degil ( or. admin), bu yuzden sepet gosterilemiyor.
+    </p>
+
+    <div th:if="${hasCustomer}">
+        <p class="note">
+            Salt-okunur onizleme. Fiyat sepette CANLI okunur (Karar 14). "Ode" adimi
+            sepeti siparise cevirir (F1/Karar 14) ve gercek pay mantigi uygulaninca aktiflesecek.
+        </p>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Urun</th>
+                <th>Kampanya</th>
+                <th>Adet</th>
+                <th>Birim fiyat</th>
+                <th>Satir tutari</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${items}">
+                <td th:text="${i.productName()}">Urun</td>
+                <td th:text="${i.campaignName()}">Kampanya</td>
+                <td th:text="${i.quantity()}">1</td>
+                <td th:text="${#numbers.formatDecimal(i.unitPrice(), 1, 2)} + ' ₺'">0,00 ₺</td>
+                <td th:text="${#numbers.formatDecimal(i.lineTotal(), 1, 2)} + ' ₺'">0,00 ₺</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}">
+                <td colspan="5" class="muted">Sepette ACTIVE kalem yok.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top:1rem">
+            <!-- Display-only: F1/pay gelince /baskets/pay'e POST eden form baglanacak. -->
+            <button class="btn" type="button" disabled>Ode</button>
+        </p>
+    </div>
+</main>
+</body>
+</html>

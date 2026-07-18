@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"/></head>
+<body>
+<!-- Tum ekranlarin ustunde tekrar eden gezinme cubugu. Admin linkleri yalnizca
+     ADMIN rolunde gorunur (sec:authorize); guvenlik yine de sunucu tarafinda
+     /admin/** kuraliyla zorlanir - bu sadece gorsel. -->
+<header class="topbar" th:fragment="nav">
+    <span class="brand">Nabiz</span>
+    <nav>
+        <a th:href="@{/ui/campaigns}">Kampanyalar</a>
+        <a th:href="@{/ui/basket}">Sepet</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/orders}">Siparisler</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/reports}">Raporlar</a>
+    </nav>
+    <span class="spacer"></span>
+    <span class="user">Giris: <span sec:authentication="name">kullanici</span></span>
+    <form th:action="@{/logout}" method="post">
+        <button class="logout-btn" type="submit">Cikis</button>
+    </form>
+</header>
+</body>
+</html>
