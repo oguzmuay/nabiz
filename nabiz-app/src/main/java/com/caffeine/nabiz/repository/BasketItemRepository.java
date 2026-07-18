@@ -5,7 +5,6 @@ import com.caffeine.nabiz.model.BasketItemStatus;
 import com.caffeine.nabiz.model.dto.BasketItemRow;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
@@ -26,7 +25,47 @@ public interface BasketItemRepository extends JpaRepository<BasketItem, Long> {
             """)
     List<BasketItemRow> findItemsByUserAndStatus(Long userId, BasketItemStatus status);
 
-    @Procedure(procedureName = "expire_idle_basket_items", outputParameterName = "p_expired_count")
-    Integer expireIdleBasketItems(@Param("p_timeout_seconds") Integer timeoutSeconds,
-                                  @Param("p_batch_size") Integer batchSize);
+    default Integer expireIdleBasketItems(Integer timeoutSeconds, Integer batchSize) {
+        if (timeoutSeconds == null || timeoutSeconds <= 0) {
+            throw new IllegalArgumentException("p_timeout_seconds must be positive");
+        }
+        if (batchSize == null || batchSize <= 0) {
+            throw new IllegalArgumentException("p_batch_size must be positive");
+        }
+        return expireIdleBasketItemsNative(timeoutSeconds, batchSize);
+    }
+
+    @Query(value = """
+            WITH candidates AS (
+                SELECT basket_item.id
+                FROM basket_item
+                WHERE basket_item.status = 'ACTIVE'
+                  AND basket_item.created_at <=
+                      CURRENT_TIMESTAMP - make_interval(secs => :timeoutSeconds)
+                ORDER BY basket_item.created_at, basket_item.id
+                LIMIT :batchSize
+                FOR UPDATE SKIP LOCKED
+            ), expired AS (
+                UPDATE basket_item
+                SET status = 'EXPIRED'
+                FROM candidates
+                WHERE basket_item.id = candidates.id
+                  AND basket_item.status = 'ACTIVE'
+                RETURNING basket_item.campaign_id, basket_item.quantity
+            ), restored_stock AS (
+                UPDATE stock
+                SET remaining = stock.remaining + expired_by_campaign.quantity
+                FROM (
+                    SELECT campaign_id, SUM(quantity)::INTEGER AS quantity
+                    FROM expired
+                    GROUP BY campaign_id
+                ) expired_by_campaign
+                WHERE stock.campaign_id = expired_by_campaign.campaign_id
+                RETURNING stock.campaign_id
+            )
+            SELECT COUNT(*)::INTEGER
+            FROM expired
+            """, nativeQuery = true)
+    Integer expireIdleBasketItemsNative(@Param("timeoutSeconds") Integer timeoutSeconds,
+                                        @Param("batchSize") Integer batchSize);
 }

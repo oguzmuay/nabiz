@@ -23,7 +23,7 @@ public class BasketExpirationScheduler {
         for (int batch = 0; batch < properties.maxBatchesPerRun(); batch++) {
             int expiredCount = batchWorker.expireBatch();
             if (expiredCount < properties.batchSize()) {
-                return;
+                break;
             }
         }
     }
