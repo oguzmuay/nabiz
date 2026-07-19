@@ -1,8 +1,8 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.BasketItemRow;
-import com.caffeine.nabiz.pricing.BasketQuoteDetails;
-import com.caffeine.nabiz.pricing.BasketQuoteService;
+import com.caffeine.nabiz.model.dto.response.MessageResponse;
+import com.caffeine.nabiz.model.dto.BasketQuoteDetails;
+import com.caffeine.nabiz.service.BasketQuoteService;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.service.BasketService;
 import org.springframework.http.HttpStatus;
@@ -10,8 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 // Iskelet: request/response gövdesi henuz baglanmadi. Sepet akisinin (Karar 14)
 // HTTP yuzeyi; imzalar sonraki adimda DTO + F1 govdesiyle dolacak.
@@ -30,33 +28,26 @@ public class BasketController {
     // Secilen kampanyadan 1 adet rezerve eder: kampanya kovasindan atomik stok
     // duser (F1/Karar 6), sepete ACTIVE bir BasketItem ekler. Snapshot YOK (Karar 14).
     @PostMapping("/reserve")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reserve(@AuthenticationPrincipal AppUserPrincipal principal,
-                        @RequestParam(value = "userId", required = false) Long requestedUserId,
-                        @RequestParam("campaignId") Long campaignId) {
+    public MessageResponse reserve(@AuthenticationPrincipal AppUserPrincipal principal,
+                                   @RequestParam(value = "userId", required = false) Long requestedUserId,
+                                   @RequestParam("campaignId") Long campaignId) {
         basketService.reserve(resolveUserId(principal, requestedUserId), campaignId);
+        return new MessageResponse("Basket item reserved successfully");
     }
 
     // Kullanicinin sepetindeki ACTIVE kalemleri tek bir Order'a cevirir; her kalem
     // OrderItem'a donusur ve fiyat tam bu anda snapshot'lanir (Karar 14). Tek transaction.
     @PostMapping("/pay")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void pay(
+    public MessageResponse pay(
             @AuthenticationPrincipal AppUserPrincipal principal,
             @RequestParam(value = "userId", required = false) Long requestedUserId) {
         basketService.pay(resolveUserId(principal, requestedUserId));
+        return new MessageResponse("Basket payment completed successfully");
     }
 
-    // Sepet: kullanicinin ACTIVE kalemlerini canli fiyatla dondurur.
+    // Sepet: kullanicinin guncel fiyatlandirilmis quote'unu dondurur; quote yoksa 204.
     @GetMapping
-    public List<BasketItemRow> getBasket(
-            @AuthenticationPrincipal AppUserPrincipal principal,
-            @RequestParam(value = "userId", required = false) Long requestedUserId) {
-        return basketService.getBasket(resolveUserId(principal, requestedUserId));
-    }
-
-    @GetMapping("/quote")
-    public ResponseEntity<BasketQuoteDetails> getQuote(
+    public ResponseEntity<BasketQuoteDetails> getBasket(
             @AuthenticationPrincipal AppUserPrincipal principal,
             @RequestParam(value = "userId", required = false) Long requestedUserId) {
         return basketQuoteService

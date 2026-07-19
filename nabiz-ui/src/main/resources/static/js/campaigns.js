@@ -75,10 +75,10 @@ body.addEventListener("click", async event => {
     button.disabled = true;
     hideFeedback(feedback);
     try {
-        await apiFetch(`/basket/reserve?campaignId=${encodeURIComponent(button.dataset.campaignId)}`, {
+        const response = await apiFetch(`/basket/reserve?campaignId=${encodeURIComponent(button.dataset.campaignId)}`, {
             method: "POST"
         });
-        showFeedback(feedback, "Ürün sepete eklendi.", "success");
+        showFeedback(feedback, response.message, "success");
         await loadCampaigns();
     } catch (error) {
         showFeedback(feedback, error.message);

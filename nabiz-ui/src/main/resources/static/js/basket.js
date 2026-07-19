@@ -65,7 +65,7 @@ function renderQuote(quote) {
 
 async function loadBasket() {
     try {
-        const quote = await apiFetch("/basket/quote");
+        const quote = await apiFetch("/basket");
         if (quote) {
             renderQuote(quote);
         } else {
@@ -84,8 +84,8 @@ payButton.addEventListener("click", async () => {
     payButton.disabled = true;
     payButton.textContent = "Ödeme kaydediliyor…";
     try {
-        await apiFetch("/basket/pay", {method: "POST"});
-        showFeedback(feedback, "Ödemeniz alındı; fiyat kırılımı siparişe kaydedildi.", "success");
+        const response = await apiFetch("/basket/pay", {method: "POST"});
+        showFeedback(feedback, response.message, "success");
         content.hidden = true;
         empty.hidden = false;
     } catch (error) {

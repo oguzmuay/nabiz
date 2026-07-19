@@ -44,17 +44,7 @@ public final class BackendDtos {
             Integer initialStock) {
     }
 
-    public record BasketItem(
-            Long basketItemId,
-            String productName,
-            String campaignName,
-            String type,
-            BigDecimal discountValue,
-            BigDecimal basePrice,
-            int quantity,
-            Instant createdAt,
-            BigDecimal unitPrice,
-            BigDecimal lineTotal) {
+    public record MessageResponse(String message) {
     }
 
     public record BasketQuote(

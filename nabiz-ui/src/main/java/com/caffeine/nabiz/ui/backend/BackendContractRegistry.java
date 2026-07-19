@@ -25,13 +25,14 @@ public class BackendContractRegistry {
             return contract(CampaignMutation.class, Campaign.class);
         }
         if (method == HttpMethod.GET && path.equals("/basket")) {
-            return contract(null, BasketItem[].class);
-        }
-        if (method == HttpMethod.GET && path.equals("/basket/quote")) {
             return contract(null, BasketQuote.class);
         }
-        if (path.equals("/basket/reserve") || path.equals("/basket/pay")) {
-            return contract(null, null);
+        if (method == HttpMethod.POST
+                && (path.equals("/basket/reserve") || path.equals("/basket/pay"))) {
+            return contract(null, MessageResponse.class);
+        }
+        if (method == HttpMethod.GET && path.equals("/orders")) {
+            return contract(null, MessageResponse.class);
         }
         if (method == HttpMethod.GET && path.equals("/api/admin/campaign-options")) {
             return contract(null, CampaignOptions.class);
