@@ -1,36 +1,37 @@
 package com.caffeine.nabiz.service;
 
 import com.caffeine.nabiz.model.Report;
+import com.caffeine.nabiz.model.ReportItem;
+import com.caffeine.nabiz.model.ReportStatus;
+import com.caffeine.nabiz.repository.ReportItemRepository;
 import com.caffeine.nabiz.repository.ReportRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
-// Rapor servisi — su an PLACEHOLDER (Karar 15). generate() yalnizca bir baslik
-// satiri yazar; urun bazli satis/marj zenginlestirmesi YAPMAZ.
-//
-// TODO F7 (Karar 10/11): virtual-thread fan-out ile urun bazli ozet, kalem basi
-// hata izolasyonu, <10sn timeout, 202 Accepted + resumable/heartbeat. O geldiginde
-// bu metod async'e cevrilir ve report_item uretir.
 @Service
 public class ReportService {
 
     private final ReportRepository reportRepository;
+    private final ReportItemRepository reportItemRepository;
+    private final ReportCommandStore commandStore;
 
-    public ReportService(ReportRepository reportRepository) {
+    public ReportService(ReportRepository reportRepository,
+                         ReportItemRepository reportItemRepository,
+                         ReportCommandStore commandStore) {
         this.reportRepository = reportRepository;
+        this.reportItemRepository = reportItemRepository;
+        this.commandStore = commandStore;
     }
 
-    @Transactional
-    public Report generate(String createdBy) {
-        Report report = new Report();
-        report.setReportDate(LocalDate.now());
-        report.setStatus("PLACEHOLDER");
-        report.setCreatedBy(createdBy);
-        return reportRepository.save(report);
+    public Submission requestToday(String createdBy) {
+        return loadSubmission(commandStore.requestToday(createdBy));
+    }
+
+    public Submission regenerate(long sourceReportId, String createdBy) {
+        return loadSubmission(commandStore.regenerate(sourceReportId, createdBy));
     }
 
     @Transactional(readOnly = true)
@@ -39,7 +40,27 @@ public class ReportService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Report> find(Long id) {
-        return reportRepository.findById(id);
+    public ReportDetail find(long id) {
+        Report report = reportRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Rapor bulunamadı"));
+        List<ReportItem> items = report.getStatus() == ReportStatus.COMPLETED
+                ? reportItemRepository.findAllByReportIdOrderByProductNameAsc(id)
+                : List.of();
+        return new ReportDetail(report, items, commandStore.isRegenerable(id));
+    }
+
+    private Submission loadSubmission(ReportCommandStore.CommandResult commandResult) {
+        Report report = reportRepository.findById(commandResult.reportId())
+                .orElseThrow(() -> new IllegalStateException("Oluşturulan rapor okunamadı"));
+        return new Submission(report, commandResult.disposition());
+    }
+
+    public record Submission(Report report, ReportCommandStore.CommandDisposition disposition) {
+        public boolean accepted() {
+            return disposition != ReportCommandStore.CommandDisposition.COMPLETED;
+        }
+    }
+
+    public record ReportDetail(Report report, List<ReportItem> items, boolean regenerable) {
     }
 }

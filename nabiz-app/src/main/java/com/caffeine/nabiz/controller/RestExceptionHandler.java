@@ -2,6 +2,7 @@ package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.exception.CampaignNotActiveException;
 import com.caffeine.nabiz.exception.InsufficientStockException;
+import com.caffeine.nabiz.exception.ReportConflictException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -20,6 +21,12 @@ public class RestExceptionHandler {
     @ExceptionHandler({InsufficientStockException.class, CampaignNotActiveException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError conflict(RuntimeException exception) {
+        return new ApiError(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ReportConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError reportConflict(ReportConflictException exception) {
         return new ApiError(exception.getMessage(), List.of());
     }
 

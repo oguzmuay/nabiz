@@ -8,6 +8,7 @@ spring:
     password: ${DB_PASSWORD:nabiz}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:20}
+      connection-init-sql: SET TIME ZONE 'Europe/Istanbul'
 
   jpa:
     open-in-view: false
@@ -25,6 +26,13 @@ nabiz:
     batch-size: ${BASKET_EXPIRATION_BATCH_SIZE:500}
     max-batches-per-run: ${BASKET_EXPIRATION_MAX_BATCHES_PER_RUN:10}
     schedule-delay: ${BASKET_EXPIRATION_SCHEDULE_DELAY:PT1M}
+
+  reporting:
+    enrichment-concurrency: ${REPORT_ENRICHMENT_CONCURRENCY:100}
+    item-timeout: ${REPORT_ITEM_TIMEOUT:PT2S}
+    stale-after: ${REPORT_STALE_AFTER:PT30S}
+    dispatcher-delay: ${REPORT_DISPATCHER_DELAY:PT1S}
+    reaper-delay: ${REPORT_REAPER_DELAY:PT10S}
 
   nats:
     url: ${NATS_URL:nats://localhost:4222}
