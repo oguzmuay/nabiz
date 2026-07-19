@@ -1,8 +1,11 @@
 package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.Report;
+import com.caffeine.nabiz.model.dto.CampaignOptionsResponse;
+import com.caffeine.nabiz.model.dto.CampaignTypeOption;
 import com.caffeine.nabiz.model.dto.OrderRow;
+import com.caffeine.nabiz.model.dto.ProductOption;
+import com.caffeine.nabiz.model.dto.ReportRow;
 import com.caffeine.nabiz.repository.ProductRepository;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.service.ReportService;
@@ -18,9 +21,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
@@ -83,24 +83,5 @@ public class AdminUiRestController {
             case FIXED_DISCOUNT -> "Sabit tutar indirimi";
             case FIXED_PRICE -> "Sabit fiyat";
         };
-    }
-
-    public record CampaignOptionsResponse(
-            List<ProductOption> products,
-            List<CampaignTypeOption> campaignTypes) {
-    }
-
-    public record ProductOption(Long id, String code, String name, BigDecimal basePrice) {
-    }
-
-    public record CampaignTypeOption(CampaignType value, String label) {
-    }
-
-    public record ReportRow(Long id, LocalDate reportDate, String status, Instant createdAt, String createdBy) {
-        private static ReportRow from(Report report) {
-            return new ReportRow(
-                    report.getId(), report.getReportDate(), report.getStatus(),
-                    report.getCreatedAt(), report.getCreatedBy());
-        }
     }
 }

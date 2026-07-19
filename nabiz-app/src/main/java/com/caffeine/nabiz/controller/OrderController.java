@@ -1,5 +1,6 @@
 package com.caffeine.nabiz.controller;
 
+import com.caffeine.nabiz.model.dto.response.MessageResponse;
 import com.caffeine.nabiz.service.OrderService;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +17,8 @@ public class OrderController {
     }
 
     @GetMapping("")
-    public void getUserOrders(@RequestParam("userId") Long userId) {
+    public MessageResponse getUserOrders(@RequestParam("userId") Long userId) {
         orderService.getUserOrders(userId);
+        return new MessageResponse("User orders retrieved successfully");
     }
 }

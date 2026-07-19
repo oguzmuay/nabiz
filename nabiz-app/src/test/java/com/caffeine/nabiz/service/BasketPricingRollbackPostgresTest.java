@@ -1,13 +1,13 @@
 package com.caffeine.nabiz.service;
 
-import com.caffeine.nabiz.pricing.PricingService;
-import com.caffeine.nabiz.pricing.PricingCalculation;
+import com.caffeine.nabiz.service.PricingService;
+import com.caffeine.nabiz.model.dto.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingEngine;
 import com.caffeine.nabiz.pricing.PricingResult;
 import com.caffeine.nabiz.pricing.AppliedAdjustment;
 import com.caffeine.nabiz.pricing.AdjustmentScope;
-import com.caffeine.nabiz.pricing.BasketQuoteCache;
-import com.caffeine.nabiz.pricing.BasketQuoteService;
+import com.caffeine.nabiz.service.BasketQuoteCache;
+import com.caffeine.nabiz.service.BasketQuoteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

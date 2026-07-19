@@ -40,12 +40,62 @@ class BackendClientContractTest {
         RestClient.Builder builder = RestClient.builder().baseUrl("http://backend");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         BackendClient client = client(builder);
-        server.expect(requestTo("http://backend/basket/quote"))
+        server.expect(requestTo("http://backend/basket"))
                 .andRespond(withSuccess("not-json", MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> client.forward(request(HttpMethod.GET, "/basket/quote"), null, principal()))
+        assertThatThrownBy(() -> client.forward(request(HttpMethod.GET, "/basket"), null, principal()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("BasketQuote");
+    }
+
+    @Test
+    void basketMutationResponseCrossesTheMessageContract() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("http://backend");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        BackendClient client = client(builder);
+        server.expect(requestTo("http://backend/basket/reserve?campaignId=11"))
+                .andRespond(withSuccess(
+                        "{\"message\":\"Basket item reserved successfully\"}",
+                        MediaType.APPLICATION_JSON));
+        MockHttpServletRequest request = request(HttpMethod.POST, "/basket/reserve");
+        request.setQueryString("campaignId=11");
+
+        var response = client.forward(request, null, principal());
+
+        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(response.getBody()).isNotEmpty();
+        server.verify();
+    }
+
+    @Test
+    void malformedBasketMutationMessageFailsAtTheRestSeam() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("http://backend");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        BackendClient client = client(builder);
+        server.expect(requestTo("http://backend/basket/pay"))
+                .andRespond(withSuccess("not-json", MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> client.forward(request(HttpMethod.POST, "/basket/pay"), null, principal()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MessageResponse");
+    }
+
+    @Test
+    void userOrdersMessageUsesTheResponseContract() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("http://backend");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        BackendClient client = client(builder);
+        server.expect(requestTo("http://backend/orders?userId=7"))
+                .andRespond(withSuccess(
+                        "{\"message\":\"User orders retrieved successfully\"}",
+                        MediaType.APPLICATION_JSON));
+        MockHttpServletRequest request = request(HttpMethod.GET, "/orders");
+        request.setQueryString("userId=7");
+
+        var response = client.forward(request, null, principal());
+
+        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+        server.verify();
     }
 
     private BackendClient client(RestClient.Builder builder) {

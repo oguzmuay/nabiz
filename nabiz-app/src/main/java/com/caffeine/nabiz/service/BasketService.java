@@ -12,11 +12,10 @@ import com.caffeine.nabiz.model.Order;
 import com.caffeine.nabiz.model.OrderAdjustment;
 import com.caffeine.nabiz.model.OrderItem;
 import com.caffeine.nabiz.model.OrderStatus;
-import com.caffeine.nabiz.model.dto.BasketItemRow;
 import com.caffeine.nabiz.pricing.PricingContext;
-import com.caffeine.nabiz.pricing.PricingCalculation;
+import com.caffeine.nabiz.model.dto.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingLine;
-import com.caffeine.nabiz.pricing.PricingService;
+import com.caffeine.nabiz.service.PricingService;
 import com.caffeine.nabiz.repository.BasketItemRepository;
 import com.caffeine.nabiz.repository.BasketQuoteRepository;
 import com.caffeine.nabiz.repository.BasketRepository;
@@ -235,10 +234,5 @@ public class BasketService {
                         adjustment.getResultingAmount())));
         basket.advancePricingRevision();
         orderRepository.save(order);
-    }
-
-    @Transactional(readOnly = true)
-    public List<BasketItemRow> getBasket(Long userId) {
-        return basketItemRepository.findItemsByUserAndStatus(userId, BasketItemStatus.ACTIVE);
     }
 }

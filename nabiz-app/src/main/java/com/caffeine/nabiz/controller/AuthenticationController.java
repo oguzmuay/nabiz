@@ -1,5 +1,6 @@
 package com.caffeine.nabiz.controller;
 
+import com.caffeine.nabiz.model.dto.AuthenticatedUser;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,8 +20,5 @@ public class AuthenticationController {
                 .map(authority -> authority.getAuthority())
                 .toList();
         return new AuthenticatedUser(principal.getUserId(), principal.getUsername(), roles);
-    }
-
-    public record AuthenticatedUser(Long userId, String username, List<String> roles) {
     }
 }
