@@ -14,7 +14,7 @@ import javax.sql.DataSource;
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
 @EnableSchedulerLock(defaultLockAtMostFor = "PT5M")
-@EnableConfigurationProperties(BasketExpirationProperties.class)
+@EnableConfigurationProperties({BasketExpirationProperties.class, ReportingProperties.class})
 public class SchedulingConfiguration {
 
     @Bean

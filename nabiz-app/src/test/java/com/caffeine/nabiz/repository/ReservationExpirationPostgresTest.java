@@ -12,6 +12,7 @@ import com.caffeine.nabiz.model.OrderStatus;
 import com.caffeine.nabiz.model.Product;
 import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.Report;
+import com.caffeine.nabiz.model.ReportStatus;
 import com.caffeine.nabiz.model.Role;
 import jakarta.persistence.Column;
 import org.junit.jupiter.api.BeforeEach;
@@ -227,8 +228,10 @@ class ReservationExpirationPostgresTest {
 
         Report report = new Report();
         report.setReportDate(LocalDate.of(2026, 7, 18));
-        report.setStatus("PLACEHOLDER");
+        report.setStatus(ReportStatus.FAILED);
         report.setCreatedBy("test");
+        report.setVersion(1);
+        report.setDataCutoffAt(Instant.now());
 
         assertThat(basket.getCreatedAt()).isNull();
         assertThat(basketItem.getCreatedAt()).isNull();

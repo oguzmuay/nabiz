@@ -26,7 +26,10 @@
             <div>
                 <p class="eyebrow">Rapor detayı</p>
                 <h1 id="report-title" class="page-title">Rapor</h1>
-                <p class="page-description">Gün sonu raporunun kimlik, durum ve oluşturulma bilgileri.</p>
+                <p class="page-description">Gün sonu ürün satış, ciro ve marj özeti.</p>
+            </div>
+            <div class="page-actions">
+                <button id="regenerate-report" class="btn" type="button" hidden>Yeniden üret</button>
             </div>
         </div>
 
@@ -36,8 +39,16 @@
                 <span id="report-date" class="detail-value">-</span>
             </div>
             <div class="detail-item">
+                <span class="meta-label">Sürüm</span>
+                <span id="report-version" class="detail-value">-</span>
+            </div>
+            <div class="detail-item">
                 <span class="meta-label">Durum</span>
                 <span class="detail-value"><span id="report-status" class="badge reserved">-</span></span>
+            </div>
+            <div class="detail-item">
+                <span class="meta-label">İlerleme</span>
+                <span id="report-progress" class="detail-value">-</span>
             </div>
             <div class="detail-item">
                 <span class="meta-label">Oluşturulma</span>
@@ -50,8 +61,25 @@
         </section>
 
         <h2 class="section-heading">Ürün bazlı özet</h2>
-        <div class="notice">
-            Ürün bazlı adet, ciro ve marj satırları raporlama akışı tamamlandığında bu bölümde gösterilecektir.
+        <div id="report-pending" class="notice" hidden>
+            Rapor arka planda hazırlanıyor. Ürün kalemleri tamamlandığında gösterilecek.
+        </div>
+        <div id="report-failed" class="form-alert" hidden></div>
+        <div id="report-items" class="table-wrap" hidden>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th>Durum</th>
+                    <th>Adet</th>
+                    <th>Ciro</th>
+                    <th>Maliyet</th>
+                    <th>Marj</th>
+                    <th>Hata</th>
+                </tr>
+                </thead>
+                <tbody id="report-item-rows"></tbody>
+            </table>
         </div>
     </div>
 </main>

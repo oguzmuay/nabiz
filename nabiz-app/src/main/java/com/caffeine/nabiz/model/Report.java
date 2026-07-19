@@ -4,12 +4,12 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 
-// Gun sonu rapor basligi (demo placeholder - Karar 15). Su an yalnizca basligi
-// tutar; urun bazli kalemler (report_item) ve gercek zenginlestirme F7'de (Karar
-// 10/11) eklenecek. status alani o yasam dongusu icin yer birakir; simdilik
-// yalnizca PLACEHOLDER uretilir.
+// F7 rapor kaynagi ve dayanıklı job basligi (Karar 10/11). Urun sonuclari ayri
+// report_item satirlarinda tutulur; bu entity yalniz yasam dongusunu tasir.
 @Entity
 @Getter
 @Setter
@@ -22,12 +22,37 @@ public class Report extends BaseEntity {
     @Column(name = "report_date", nullable = false)
     private LocalDate reportDate;
 
-    // Enum degil String: placeholder asamasinda yasam dongusunu formalize etmemek
-    // icin (SQL CHECK gecerli degerleri sinirlar). F7'de enum'a yukseltilebilir.
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status;
+    private ReportStatus status;
 
     @Column(name = "created_by", nullable = false)
     private String createdBy;
 
+    @Column(nullable = false)
+    private int version;
+
+    @Column(name = "processed_count", nullable = false)
+    private int processedCount;
+
+    @Column(name = "total_count", nullable = false)
+    private int totalCount;
+
+    @Column(name = "heartbeat_at")
+    private Instant heartbeatAt;
+
+    @Column(name = "data_cutoff_at", nullable = false)
+    private Instant dataCutoffAt;
+
+    @Column(name = "completed_at")
+    private Instant completedAt;
+
+    @Column(name = "failure_reason", length = 1000)
+    private String failureReason;
+
+    @Column(nullable = false)
+    private boolean superseded;
+
+    @Column(name = "run_token")
+    private UUID runToken;
 }
