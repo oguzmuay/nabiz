@@ -12,7 +12,9 @@ import com.caffeine.nabiz.model.Order;
 import com.caffeine.nabiz.model.OrderAdjustment;
 import com.caffeine.nabiz.model.OrderItem;
 import com.caffeine.nabiz.model.OrderStatus;
+import com.caffeine.nabiz.model.Outbox;
 import com.caffeine.nabiz.pricing.PricingContext;
+import com.caffeine.nabiz.model.dto.OrderCreatedEvent;
 import com.caffeine.nabiz.model.dto.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingLine;
 import com.caffeine.nabiz.service.PricingService;
@@ -21,8 +23,11 @@ import com.caffeine.nabiz.repository.BasketQuoteRepository;
 import com.caffeine.nabiz.repository.BasketRepository;
 import com.caffeine.nabiz.repository.CampaignRepository;
 import com.caffeine.nabiz.repository.OrderRepository;
+import com.caffeine.nabiz.repository.OutboxRepository;
 import com.caffeine.nabiz.repository.StockRepository;
 import com.caffeine.nabiz.repository.UserRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,11 +39,10 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-// Sepet akisinin cekirdegi (Karar 14). reserve F1/Karar 6 ile bagli; pay ve
-// getBasket sonraki adimda gelecek.
 @Service
 public class BasketService {
 
@@ -54,6 +58,8 @@ public class BasketService {
     private final UserRepository userRepository;
     private final PricingService pricingService;
     private final OrderRepository orderRepository;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
 
     public BasketService(CampaignRepository campaignRepository,
                          StockRepository stockRepository,
@@ -62,7 +68,9 @@ public class BasketService {
                          BasketQuoteRepository basketQuoteRepository,
                          UserRepository userRepository,
                          PricingService pricingService,
-                         OrderRepository orderRepository) {
+                         OrderRepository orderRepository,
+                         OutboxRepository outboxRepository,
+                         ObjectMapper objectMapper) {
         this.campaignRepository = campaignRepository;
         this.stockRepository = stockRepository;
         this.basketRepository = basketRepository;
@@ -71,6 +79,8 @@ public class BasketService {
         this.userRepository = userRepository;
         this.pricingService = pricingService;
         this.orderRepository = orderRepository;
+        this.outboxRepository = outboxRepository;
+        this.objectMapper = objectMapper;
     }
 
     // F1 (Karar 6, 14a): kampanya kovasindan kosullu atomic stok dusumu + ACTIVE
@@ -228,6 +238,29 @@ public class BasketService {
                         adjustment.getAmount(),
                         adjustment.getResultingAmount())));
         basket.advancePricingRevision();
+        // IDENTITY id ve DB-clock created_at bu save'de atanir; olay bunlari tasir.
         orderRepository.save(order);
+        enqueueOrderCreatedEvent(order);
+    }
+
+    private void enqueueOrderCreatedEvent(Order order) {
+        //Entity icinde ve payload icinde ayni eventId kullanabilmek icin Entity'nin persist aninda
+        //auto sekilde UUID uretmesini saglamiyoruz ve direkt olarak kendimiz UUID uretip ikisine veriyoruz
+        //bu islem consumer icinde de-duplication icin zorunlu bir durum.
+        UUID eventId = UUID.randomUUID();
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                eventId,
+                order.getId(),
+                order.getUser().getId(),
+                order.getTotalAmount(),
+                order.getCreatedAt());
+        String payload;
+        try {
+            payload = objectMapper.writeValueAsString(event);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException(
+                    "Siparis olayi serialize edilemedi: orderId=" + order.getId(), exception);
+        }
+        outboxRepository.save(new Outbox(eventId, order.getId(), payload));
     }
 }

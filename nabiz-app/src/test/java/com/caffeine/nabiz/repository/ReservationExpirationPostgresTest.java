@@ -1,5 +1,7 @@
 package com.caffeine.nabiz.repository;
 
+import com.caffeine.nabiz.AbstractPostgresTest;
+
 import com.caffeine.nabiz.model.AppUser;
 import com.caffeine.nabiz.model.BaseEntity;
 import com.caffeine.nabiz.model.Basket;
@@ -22,20 +24,12 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import javax.sql.DataSource;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
-import java.sql.CallableStatement;
-import java.sql.Connection;
-import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -52,19 +46,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers(disabledWithoutDocker = true)
-class ReservationExpirationPostgresTest {
-
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @DynamicPropertySource
-    static void postgresProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
-    }
+class ReservationExpirationPostgresTest extends AbstractPostgresTest {
 
     @Autowired
     private BasketItemRepository basketItemRepository;
@@ -155,15 +137,15 @@ class ReservationExpirationPostgresTest {
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void concurrentProcedureCallsRestoreAReservationOnlyOnce() throws Exception {
+    void concurrentExpiryRestoresAReservationOnlyOnce() throws Exception {
         Fixture fixture = fixture(12);
         insertItem(fixture, 3, "ACTIVE", 30);
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
 
         try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Future<Integer> first = executor.submit(() -> callProcedure(ready, start));
-            Future<Integer> second = executor.submit(() -> callProcedure(ready, start));
+            Future<Integer> first = executor.submit(() -> expireConcurrently(ready, start));
+            Future<Integer> second = executor.submit(() -> expireConcurrently(ready, start));
             assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
             start.countDown();
 
@@ -177,7 +159,7 @@ class ReservationExpirationPostgresTest {
     }
 
     @Test
-    void procedureRejectsNonPositiveInputs() {
+    void expiryRejectsNonPositiveInputs() {
         assertThatThrownBy(() -> basketItemRepository.expireIdleBasketItems(0, 500))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("p_timeout_seconds must be positive");
@@ -317,28 +299,17 @@ class ReservationExpirationPostgresTest {
                 "SELECT remaining FROM stock WHERE campaign_id = ?", Integer.class, campaignId);
     }
 
-    private int callProcedure(CountDownLatch ready, CountDownLatch start) throws Exception {
-        try (Connection connection = dataSource.getConnection();
-             CallableStatement statement = connection.prepareCall(
-                     "CALL expire_idle_basket_items(?, ?, ?)")) {
-            connection.setAutoCommit(false);
-            statement.setInt(1, 600);
-            statement.setInt(2, 500);
-            statement.registerOutParameter(3, Types.INTEGER);
-            ready.countDown();
-            if (!start.await(10, TimeUnit.SECONDS)) {
-                throw new IllegalStateException("Concurrent procedure start timed out");
-            }
-            try {
-                statement.execute();
-                int result = statement.getInt(3);
-                connection.commit();
-                return result;
-            } catch (Exception exception) {
-                connection.rollback();
-                throw exception;
-            }
+    // Uretimin kullandigi native CTE'yi (BasketItemRepository.expireIdleBasketItems)
+    // dogrudan cagirir. Ambient transaction yok (test NOT_SUPPORTED, worker'lar ayri
+    // thread): her cagri kendi havuz baglantisinda tek atomik statement olarak kosar,
+    // boylece iki worker gercekten yarisır. Dogruluk koordinasyona degil CTE icindeki
+    // FOR UPDATE SKIP LOCKED + status='ACTIVE' guard'ina yaslanir.
+    private int expireConcurrently(CountDownLatch ready, CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Concurrent expiry start timed out");
         }
+        return basketItemRepository.expireIdleBasketItems(600, 500);
     }
 
     private record Fixture(long productId, long campaignId, long basketId) {

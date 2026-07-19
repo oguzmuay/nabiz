@@ -38,9 +38,8 @@ public class CampaignController {
         return campaignService.get(id);
     }
 
-    @GetMapping
-    //TODO Cache for 5 seconds
-    public CampaignListResponse list() {
-        return new CampaignListResponse(campaignService.list());
+    @GetMapping("/active")
+    public CampaignListResponse active() {
+        return new CampaignListResponse(campaignService.active());
     }
 }

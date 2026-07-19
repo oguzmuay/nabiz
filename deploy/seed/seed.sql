@@ -105,14 +105,15 @@ FROM generate_series(1, 5000) g;
 -- Durum dagilimi ~%70 PAID, %20 CANCELLED, %10 RESERVED (10 elemanli dizi).
 -- Ilk 10.000: bugun (gunun basi..simdi arasi rastgele saat) — F7 kapsami.
 -- Kalan 40.000: son 90 gune yayilir.
-INSERT INTO "order" (id, user_id, status, created_at)
+INSERT INTO "order" (id, user_id, status, created_at, total_amount)
 SELECT g,
        100001 + floor(random() * 5000)::int,
        (ARRAY['PAID','PAID','PAID','PAID','PAID','PAID','PAID','CANCELLED','CANCELLED','RESERVED'])[1 + floor(random() * 10)::int],
        CASE WHEN g <= 10000
             THEN date_trunc('day', now()) + (random() * (now() - date_trunc('day', now())))
             ELSE now() - (interval '1 day' * (1 + floor(random() * 89)))
-       END
+       END,
+       0
 FROM generate_series(1, 50000) g;
 
 -- --- 6) Siparis kalemleri (siparis basina 3..7 kalem, ort. ~5) --------------
@@ -145,6 +146,17 @@ CROSS JOIN LATERAL (
            WHEN 'FIXED_PRICE'         THEN c.discount_value
          END AS price
 ) cp;
+
+-- V17 ile zorunlu olan siparis snapshot toplami, kalemler olustuktan sonra
+-- ayni seed transaction'i icinde hesaplanir.
+UPDATE "order" o
+SET total_amount = totals.amount
+FROM (
+    SELECT order_id, SUM(unit_price * quantity) AS amount
+    FROM order_item
+    GROUP BY order_id
+) totals
+WHERE totals.order_id = o.id;
 
 -- --- 7) Kullanici metrikleri (siparislerden turetilir) ----------------------
 -- 1-1 app_user. total_orders/total_spent yalniz PAID uzerinden; window/preferred

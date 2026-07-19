@@ -1,11 +1,11 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.response.MessageResponse;
+import com.caffeine.nabiz.model.dto.OrderModels.OrderView;
 import com.caffeine.nabiz.service.OrderService;
 import org.springframework.web.bind.annotation.*;
 
-// Iskelet: request/response gövdesi henuz baglanmadi. Yol/metot eslemesi niyeti
-// gostersin diye var; imza sonraki adimda DTO ile doldurulacak.
+import java.util.List;
+
 @RestController
 @RequestMapping("/orders")
 public class OrderController {
@@ -17,8 +17,7 @@ public class OrderController {
     }
 
     @GetMapping("")
-    public MessageResponse getUserOrders(@RequestParam("userId") Long userId) {
-        orderService.getUserOrders(userId);
-        return new MessageResponse("User orders retrieved successfully");
+    public List<OrderView> getCustomerOrders(@RequestParam("customerId") Long customerId) {
+        return orderService.getCustomerOrders(customerId);
     }
 }

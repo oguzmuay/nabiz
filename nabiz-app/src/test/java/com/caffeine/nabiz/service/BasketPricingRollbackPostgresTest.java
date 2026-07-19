@@ -1,5 +1,7 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.AbstractPostgresTest;
+
 import com.caffeine.nabiz.service.PricingService;
 import com.caffeine.nabiz.model.dto.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingEngine;
@@ -11,18 +13,14 @@ import com.caffeine.nabiz.service.BasketQuoteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
@@ -36,20 +34,12 @@ import static org.mockito.Mockito.when;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({BasketService.class, BasketQuoteService.class})
-@Testcontainers(disabledWithoutDocker = true)
+// A1 sonrasi BasketService payload'i serialize etmek icin ObjectMapper istiyor;
+// @DataJpaTest slice'i Jackson'i getirmedigi icin uretimdekiyle ayni ObjectMapper'i
+// JacksonAutoConfiguration ile veriyoruz (Instant -> ISO string).
+@Import({BasketService.class, BasketQuoteService.class, JacksonAutoConfiguration.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-class BasketPricingRollbackPostgresTest {
-
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @DynamicPropertySource
-    static void postgresProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
-    }
+class BasketPricingRollbackPostgresTest extends AbstractPostgresTest {
 
     @Autowired
     private BasketService basketService;

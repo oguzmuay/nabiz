@@ -4,7 +4,6 @@ import com.caffeine.nabiz.model.Campaign;
 import com.caffeine.nabiz.model.Product;
 import com.caffeine.nabiz.model.Stock;
 import com.caffeine.nabiz.model.dto.CampaignDto;
-import com.caffeine.nabiz.model.dto.CampaignRow;
 import com.caffeine.nabiz.model.dto.request.CreateCampaignRequest;
 import com.caffeine.nabiz.model.dto.request.UpdateCampaignRequest;
 import com.caffeine.nabiz.repository.CampaignRepository;
@@ -14,6 +13,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -22,13 +22,16 @@ public class CampaignService {
     private final ProductRepository productRepository;
     private final CampaignRepository campaignRepository;
     private final StockRepository stockRepository;
+    private final CampaignCatalogCache catalogCache;
 
     public CampaignService(ProductRepository productRepository,
                            CampaignRepository campaignRepository,
-                           StockRepository stockRepository) {
+                           StockRepository stockRepository,
+                           CampaignCatalogCache catalogCache) {
         this.productRepository = productRepository;
         this.campaignRepository = campaignRepository;
         this.stockRepository = stockRepository;
+        this.catalogCache = catalogCache;
     }
 
     @Transactional
@@ -97,6 +100,7 @@ public class CampaignService {
         }
 
         Campaign savedCampaign = campaignRepository.save(campaign);
+
         return new CampaignDto(
                 savedCampaign.getId(),
                 savedCampaign.getProduct().getName(),
@@ -112,26 +116,17 @@ public class CampaignService {
 
     @Transactional(readOnly = true)
     public CampaignDto get(Long id) {
-        Campaign campaign = campaignRepository.findById(id)
+        return campaignRepository.findDtoById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Kampanya bulunamadı: " + id));
-        Stock stock = stockRepository.findByCampaignId(id)
-                .orElseThrow(() -> new EntityNotFoundException("Kampanya stoğu bulunamadı: " + id));
-
-        return new CampaignDto(
-                campaign.getId(),
-                campaign.getProduct().getName(),
-                stock.getRemaining(),
-                campaign.getName(),
-                campaign.getDescription(),
-                campaign.getType(),
-                campaign.getDiscountValue(),
-                campaign.getProduct().getBasePrice(),
-                campaign.getStartsAt(),
-                campaign.getEndsAt());
     }
 
+
     @Transactional(readOnly = true)
-    public List<CampaignDto> list() {
-        return campaignRepository.findAllForDisplay();
+    public List<CampaignDto> active() {
+        return catalogCache.get().orElseGet(() -> {
+            List<CampaignDto> campaigns = List.copyOf(campaignRepository.findActiveForDisplay(Instant.now()));
+            catalogCache.put(campaigns);
+            return campaigns;
+        });
     }
 }

@@ -26,6 +26,33 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             """)
     List<Order> findAllWithItems();
 
+    // F3: entity graph'ini disariya acmadan siparis + kalem + urun + kampanya
+    // bilgisini tek statement'ta duz projeksiyona doldurur. Satirlarin siparis ve
+    // kalem sirasi deterministiktir; gruplama OrderService'te yapilir.
+    @Query("""
+            SELECT o.id AS orderId,
+                   o.status AS orderStatus,
+                   o.createdAt AS orderCreatedAt,
+                   o.totalAmount AS orderTotalAmount,
+                   i.id AS itemId,
+                   p.id AS productId,
+                   p.code AS productCode,
+                   p.name AS productName,
+                   c.id AS campaignId,
+                   i.campaignName AS campaignName,
+                   i.quantity AS quantity,
+                   i.basePrice AS basePrice,
+                   i.campaignPrice AS campaignPrice,
+                   i.unitPrice AS unitPrice
+            FROM Order o
+            JOIN o.items i
+            JOIN i.product p
+            JOIN i.campaign c
+            WHERE o.user.id = :customerId
+            ORDER BY o.createdAt DESC, o.id DESC, i.id
+            """)
+    List<OrderListRow> findOrderRowsByCustomerId(@Param("customerId") Long customerId);
+
     @Query(value = """
             SELECT p.id AS productId,
                    p.code AS productCode,

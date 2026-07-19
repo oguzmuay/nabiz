@@ -39,6 +39,12 @@ nabiz:
     # nabiz-nats-consumer ile ayni olmak zorunda (Karar 8).
     subject: ${NATS_SUBJECT:orders.created}
 
+  outbox:
+    batch-size: ${OUTBOX_BATCH_SIZE:100}
+    max-batches-per-run: ${OUTBOX_MAX_BATCHES_PER_RUN:10}
+    schedule-delay: ${OUTBOX_SCHEDULE_DELAY:PT1S}
+    publish-timeout: ${OUTBOX_PUBLISH_TIMEOUT:PT5S}
+
 logging:
   level:
     com.caffeine.nabiz: INFO

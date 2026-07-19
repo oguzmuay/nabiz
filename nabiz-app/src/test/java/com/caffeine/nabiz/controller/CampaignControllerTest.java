@@ -2,7 +2,6 @@ package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.model.CampaignType;
 import com.caffeine.nabiz.model.Product;
-import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.dto.CampaignDto;
 import com.caffeine.nabiz.service.CampaignService;
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,6 @@ class CampaignControllerTest {
         CampaignService campaignService = mock(CampaignService.class);
         Product product = new Product();
         product.setName("Filtre Kahve");
-        product.setCategory(ProductCategory.COFFEE);
         CampaignDto campaign = new CampaignDto(
                 12L,
                 product.getName(),
@@ -47,8 +45,25 @@ class CampaignControllerTest {
         mockMvc.perform(get("/campaigns"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.campaigns[0].id").value(12))
-                .andExpect(jsonPath("$.campaigns[0].categoryLabel").value("Kahve"))
+                .andExpect(jsonPath("$.campaigns[0].productName").value("Filtre Kahve"))
                 .andExpect(jsonPath("$.campaigns[0].effectivePrice").value(80.00))
                 .andExpect(jsonPath("$.campaigns[0].remainingStock").value(4));
+    }
+
+    @Test
+    void activeReturnsSoldOutCampaignSoTheStorefrontCanShowItsState() throws Exception {
+        CampaignService campaignService = mock(CampaignService.class);
+        CampaignDto campaign = new CampaignDto(
+                15L, "Kulaklık", 0, "Son saatler", "Tükendi",
+                CampaignType.FIXED_PRICE, new BigDecimal("500"), new BigDecimal("900"),
+                Instant.parse("2026-07-18T00:00:00Z"), Instant.parse("2026-07-22T00:00:00Z"));
+        when(campaignService.active()).thenReturn(List.of(campaign));
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CampaignController(campaignService)).build();
+
+        mockMvc.perform(get("/campaigns/active"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.campaigns[0].id").value(15))
+                .andExpect(jsonPath("$.campaigns[0].soldOut").value(true));
     }
 }

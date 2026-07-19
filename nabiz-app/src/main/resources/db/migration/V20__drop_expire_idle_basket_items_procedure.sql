@@ -1,0 +1,11 @@
+-- F6 (T6.2, Karar 9): rezervasyon zaman asimi artik uygulama tarafinda tek atomik
+-- native CTE ile yapiliyor (BasketItemRepository.expireIdleBasketItemsNative), stored
+-- procedure ile degil. Gerekce DECISIONS'ta Karar 9'un guncellemesinde.
+--
+-- V10 ve V16'da CREATE OR REPLACE ile kurulan procedure artik cagrilmayan bir olu DB
+-- nesnesiydi; ddl-auto: validate ve ileride bakim acisindan dusuruyoruz. Kanon tek
+-- yol: native query.
+--
+-- Isim tekil oldugu icin IF EXISTS guvenli; argmode'lari (IN/IN/OUT) tam imzayla
+-- veriyoruz ki hangi rutini dusurdugumuz belirsiz kalmasin.
+DROP PROCEDURE IF EXISTS expire_idle_basket_items(IN INTEGER, IN INTEGER, OUT INTEGER);

@@ -29,7 +29,7 @@ public class CampaignDto {
     private Instant startsAt;
     private Instant endsAt;
 
-    @JsonProperty
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public BigDecimal effectivePrice() {
         BigDecimal price = switch (type) {
             case PERCENTAGE_DISCOUNT -> basePrice.multiply(BigDecimal.ONE.subtract(discountValue.movePointLeft(2)));
@@ -39,12 +39,12 @@ public class CampaignDto {
         return price.setScale(2, RoundingMode.HALF_UP);
     }
 
-    @JsonProperty
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public boolean soldOut() {
         return remainingStock <= 0;
     }
 
-    @JsonProperty
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public boolean active() {
         Instant now = Instant.now();
         return !soldOut() && !now.isBefore(startsAt) && !now.isAfter(endsAt);

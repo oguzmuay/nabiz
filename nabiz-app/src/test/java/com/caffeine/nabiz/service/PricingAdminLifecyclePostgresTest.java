@@ -1,5 +1,7 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.AbstractPostgresTest;
+
 import com.caffeine.nabiz.exception.PricingAdminConflictException;
 import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.Segment;
@@ -24,13 +26,8 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
@@ -43,20 +40,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({PricingAdminService.class, PricingService.class, PricingConfiguration.class})
-@Testcontainers(disabledWithoutDocker = true)
+@Import({PricingAdminService.class, PricingService.class, PricingRuleSetAdapter.class,
+        PricingConfiguration.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-class PricingAdminLifecyclePostgresTest {
-
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @DynamicPropertySource
-    static void postgresProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
-    }
+class PricingAdminLifecyclePostgresTest extends AbstractPostgresTest {
 
     @Autowired
     private PricingAdminService service;

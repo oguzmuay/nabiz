@@ -1,5 +1,7 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.AbstractPostgresTest;
+
 import com.caffeine.nabiz.config.ReportingProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,13 +12,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -26,19 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({ReportJobStore.class, ReportJobStorePostgresTest.ReportingTestConfiguration.class})
-@Testcontainers(disabledWithoutDocker = true)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-class ReportJobStorePostgresTest {
-
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @DynamicPropertySource
-    static void postgresProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
-    }
+class ReportJobStorePostgresTest extends AbstractPostgresTest {
 
     @Autowired
     private ReportJobStore jobStore;
@@ -132,11 +118,15 @@ class ReportJobStorePostgresTest {
 
     private void insertOrder(Fixture fixture, String status, String createdAtExpression,
                              int quantity, String unitPrice) {
+        // total_amount V17'de NOT NULL oldu; yardimci onu yazmiyordu. Agregasyon
+        // gelir/marji order_item'dan turetir, siparis toplami degil; yine de satir
+        // tutarli olsun diye total_amount = quantity * unit_price veriyoruz.
         Long orderId = jdbcTemplate.queryForObject("""
-                INSERT INTO "order" (user_id, status, created_at)
-                VALUES (?, ?, %s)
+                INSERT INTO "order" (user_id, status, created_at, total_amount)
+                VALUES (?, ?, %s, ? * ?::NUMERIC)
                 RETURNING id
-                """.formatted(createdAtExpression), Long.class, fixture.userId(), status);
+                """.formatted(createdAtExpression), Long.class,
+                fixture.userId(), status, quantity, unitPrice);
         jdbcTemplate.update("""
                 INSERT INTO order_item (
                     order_id, product_id, campaign_id, quantity, unit_price, base_price,

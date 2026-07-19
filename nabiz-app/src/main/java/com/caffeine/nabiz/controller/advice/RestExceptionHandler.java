@@ -5,6 +5,7 @@ import com.caffeine.nabiz.controller.BasketController;
 import com.caffeine.nabiz.controller.CampaignController;
 import com.caffeine.nabiz.exception.CampaignNotActiveException;
 import com.caffeine.nabiz.exception.InsufficientStockException;
+import com.caffeine.nabiz.exception.ReportConflictException;
 import com.caffeine.nabiz.model.dto.ApiError;
 import com.caffeine.nabiz.model.dto.PricingValidationError;
 import com.caffeine.nabiz.exception.PricingAdminConflictException;
@@ -32,6 +33,12 @@ public class RestExceptionHandler {
     @ExceptionHandler({InsufficientStockException.class, CampaignNotActiveException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError conflict(RuntimeException exception) {
+        return new ApiError(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ReportConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError reportConflict(ReportConflictException exception) {
         return new ApiError(exception.getMessage(), List.of());
     }
 
