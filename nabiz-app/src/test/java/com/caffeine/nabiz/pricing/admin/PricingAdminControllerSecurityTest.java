@@ -6,7 +6,6 @@ import com.caffeine.nabiz.pricing.admin.PricingAdminModels.RuleSetView;
 import com.caffeine.nabiz.pricing.admin.PricingAdminModels.ValidationView;
 import com.caffeine.nabiz.pricing.persistence.RuleSetStatus;
 import com.caffeine.nabiz.security.SecurityConfig;
-import com.caffeine.nabiz.web.PricingAdminWebController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -29,9 +28,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-@WebMvcTest(controllers = {PricingAdminController.class, PricingAdminWebController.class})
+@WebMvcTest(controllers = PricingAdminController.class)
 @Import({SecurityConfig.class, RestExceptionHandler.class})
 class PricingAdminControllerSecurityTest {
 
@@ -42,10 +40,9 @@ class PricingAdminControllerSecurityTest {
     private PricingAdminService pricingAdminService;
 
     @Test
-    void anonymousUserIsRedirectedAndRegularUserIsForbidden() throws Exception {
+    void anonymousUserIsUnauthorizedAndRegularUserIsForbidden() throws Exception {
         mockMvc.perform(get("/api/admin/pricing/catalog"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(header().string("Location", "http://localhost/login"));
+                .andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/admin/pricing/catalog")
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
@@ -71,16 +68,13 @@ class PricingAdminControllerSecurityTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void writeRequiresCsrfAndReturnsDraftDtoWhenTokenExists() throws Exception {
+    void authenticatedAdminWriteDoesNotDependOnBrowserCsrfState() throws Exception {
         RuleSetView draft = new RuleSetView(
                 7L, RuleSetStatus.DRAFT, Instant.parse("2026-07-19T00:00:00Z"),
                 null, List.of(), new ValidationView(false, List.of()));
         when(pricingAdminService.createDraft()).thenReturn(draft);
 
         mockMvc.perform(post("/api/admin/pricing/rule-sets/drafts"))
-                .andExpect(status().isForbidden());
-
-        mockMvc.perform(post("/api/admin/pricing/rule-sets/drafts").with(csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/admin/pricing/rule-sets/7"))
                 .andExpect(jsonPath("$.id").value(7))
@@ -124,19 +118,4 @@ class PricingAdminControllerSecurityTest {
         verifyNoInteractions(pricingAdminService);
     }
 
-    @Test
-    void htmlShellAlsoRequiresAdminRole() throws Exception {
-        mockMvc.perform(get("/admin/pricing-rules")
-                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
-                                .user("user").roles("USER")))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void adminCanOpenHtmlShell() throws Exception {
-        mockMvc.perform(get("/admin/pricing-rules"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("admin/pricing-rules"));
-    }
 }

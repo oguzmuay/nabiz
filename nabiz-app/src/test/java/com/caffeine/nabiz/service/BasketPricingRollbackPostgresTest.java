@@ -2,7 +2,7 @@ package com.caffeine.nabiz.service;
 
 import com.caffeine.nabiz.pricing.PricingService;
 import com.caffeine.nabiz.pricing.PricingCalculation;
-import com.caffeine.nabiz.pricing.PricingCalculator;
+import com.caffeine.nabiz.pricing.PricingEngine;
 import com.caffeine.nabiz.pricing.PricingResult;
 import com.caffeine.nabiz.pricing.AppliedAdjustment;
 import com.caffeine.nabiz.pricing.AdjustmentScope;
@@ -101,7 +101,7 @@ class BasketPricingRollbackPostgresTest {
         sql.update("INSERT INTO stock (campaign_id, remaining) VALUES (?, 2)", campaignId);
         when(pricingService.calculateVersioned(any())).thenAnswer(invocation -> {
             var context = invocation.getArgument(0, com.caffeine.nabiz.pricing.PricingContext.class);
-            return new PricingCalculation(null, new PricingCalculator().calculate(context, java.util.List.of()));
+            return new PricingCalculation(null, new PricingEngine().calculate(context, java.util.List.of()));
         });
 
         basketService.reserve(userId, campaignId);

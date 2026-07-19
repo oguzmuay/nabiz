@@ -7,12 +7,7 @@ import org.springframework.context.annotation.Configuration;
 public class PricingConfiguration {
 
     @Bean
-    PricingCalculator pricingCalculator() {
-        return new PricingCalculator();
-    }
-
-    @Bean
-    PricingRuleCompiler pricingRuleCompiler() {
-        return new PricingRuleCompiler();
+    PricingEngine pricingEngine() {
+        return new PricingEngine();
     }
 }

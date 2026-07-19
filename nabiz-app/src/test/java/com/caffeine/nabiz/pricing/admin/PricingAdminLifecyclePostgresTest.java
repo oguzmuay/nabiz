@@ -138,9 +138,9 @@ class PricingAdminLifecyclePostgresTest {
         service.publish(draft.id());
 
         PricingResult result = pricingService.calculate(new PricingContext(
-                java.util.Set.of(Segment.PREMIUM),
+                java.util.Set.of(Segment.PREMIUM.name()),
                 List.of(new PricingLine(
-                        1, 10, ProductCategory.ELECTRONICS, 100, 1, new BigDecimal("1000")))));
+                        1, 10, ProductCategory.ELECTRONICS.name(), 100, 1, new BigDecimal("1000")))));
 
         assertThat(result.finalTotal()).isEqualByComparingTo("620");
         assertThat(result.adjustments())

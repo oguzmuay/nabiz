@@ -10,12 +10,15 @@ WORKDIR /build
 # Once yalnizca pom'lar: kaynak degistiginde bagimlilik katmani yeniden cozulmesin.
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
+COPY nabiz-pricing-engine/pom.xml nabiz-pricing-engine/
 COPY nabiz-app/pom.xml nabiz-app/
+COPY nabiz-ui/pom.xml nabiz-ui/
 COPY nabiz-nats-consumer/pom.xml nabiz-nats-consumer/
 
+COPY nabiz-pricing-engine/src/ nabiz-pricing-engine/src/
 COPY nabiz-app/src/ nabiz-app/src/
 
-# -pl nabiz-app -am: yalnizca bu modul (+ parent). Tuketici modulu derlenmez.
+# -pl nabiz-app -am: backend ve fiyat motoru derlenir; UI/tuketici derlenmez.
 RUN --mount=type=cache,target=/root/.m2 \
     ./mvnw -B -pl nabiz-app -am package -DskipTests
 

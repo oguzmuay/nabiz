@@ -14,6 +14,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.caffeine</groupId>
+            <artifactId>nabiz-pricing-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
@@ -26,20 +31,10 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Demo arayuzu (kapsam disi, gezinme icin - Karar 15): form-login security
-             + server-rendered Thymeleaf ekranlar. Prod-grade JWT/authz hala kapsam disi. -->
+        <!-- Backend REST yetkilendirmesi. Form-login ve Thymeleaf nabiz-ui'dadir. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
-        </dependency>
-        <!-- Templatelerde sec:authorize / rol bazli gorunurluk icin. -->
-        <dependency>
-            <groupId>org.thymeleaf.extras</groupId>
-            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
 
         <dependency>

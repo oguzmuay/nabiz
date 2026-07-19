@@ -16,16 +16,16 @@ import java.util.Objects;
 public class PricingService {
 
     private final RuleSetVersionRepository ruleSetRepository;
-    private final PricingRuleCompiler ruleCompiler;
-    private final PricingCalculator calculator;
+    private final PricingRuleSetAdapter ruleSetAdapter;
+    private final PricingEngine pricingEngine;
 
     public PricingService(
             RuleSetVersionRepository ruleSetRepository,
-            PricingRuleCompiler ruleCompiler,
-            PricingCalculator calculator) {
+            PricingRuleSetAdapter ruleSetAdapter,
+            PricingEngine pricingEngine) {
         this.ruleSetRepository = ruleSetRepository;
-        this.ruleCompiler = ruleCompiler;
-        this.calculator = calculator;
+        this.ruleSetAdapter = ruleSetAdapter;
+        this.pricingEngine = pricingEngine;
     }
 
     @Transactional(readOnly = true)
@@ -40,7 +40,7 @@ public class PricingService {
         return ruleSetRepository.findByStatus(RuleSetStatus.ACTIVE)
                 .map(ruleSet -> new PricingCalculation(
                         ruleSet.getId(),
-                        calculator.calculate(context, ruleCompiler.compile(ruleSet))))
-                .orElseGet(() -> new PricingCalculation(null, calculator.calculate(context, List.of())));
+                        pricingEngine.calculate(context, ruleSetAdapter.toSpecs(ruleSet))))
+                .orElseGet(() -> new PricingCalculation(null, pricingEngine.calculate(context, List.of())));
     }
 }

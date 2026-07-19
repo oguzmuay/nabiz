@@ -165,12 +165,13 @@ public class BasketService {
                 .map(item -> new PricingLine(
                         item.getId(),
                         item.getProduct().getId(),
-                        item.getProduct().getCategory(),
+                        item.getProduct().getCategory().name(),
                         item.getCampaign().getId(),
                         item.getQuantity(),
                         campaignUnitPrice(item.getCampaign())))
                 .toList();
-        return new BasketPricingSnapshot(new PricingContext(Set.copyOf(segments), lines), items);
+        Set<String> segmentKeys = segments.stream().map(Enum::name).collect(Collectors.toUnmodifiableSet());
+        return new BasketPricingSnapshot(new PricingContext(segmentKeys, lines), items);
     }
 
     private BigDecimal campaignUnitPrice(Campaign campaign) {

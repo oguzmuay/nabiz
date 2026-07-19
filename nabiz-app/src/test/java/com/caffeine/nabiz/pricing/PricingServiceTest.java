@@ -25,7 +25,7 @@ class PricingServiceTest {
 
     private final RuleSetVersionRepository repository = mock(RuleSetVersionRepository.class);
     private final PricingService service = new PricingService(
-            repository, new PricingRuleCompiler(), new PricingCalculator());
+            repository, new PricingRuleSetAdapter(), new PricingEngine());
 
     @Test
     void calculatesWithThePublishedRuleSet() {
@@ -59,8 +59,8 @@ class PricingServiceTest {
 
     private PricingContext context() {
         return new PricingContext(
-                Set.of(Segment.PREMIUM),
+                Set.of(Segment.PREMIUM.name()),
                 List.of(new PricingLine(
-                        1, 10, ProductCategory.ELECTRONICS, 100, 1, new BigDecimal("1000"))));
+                        1, 10, ProductCategory.ELECTRONICS.name(), 100, 1, new BigDecimal("1000"))));
     }
 }

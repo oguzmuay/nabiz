@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: nabiz-ui
+
+server:
+  port: ${UI_PORT:8081}
+
+nabiz:
+  backend:
+    base-url: ${NABIZ_BACKEND_URL:http://localhost:8080}
+    connect-timeout: ${NABIZ_BACKEND_CONNECT_TIMEOUT:2s}
+    read-timeout: ${NABIZ_BACKEND_READ_TIMEOUT:10s}

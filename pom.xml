@@ -30,7 +30,9 @@
     </scm>
 
     <modules>
+        <module>nabiz-pricing-engine</module>
         <module>nabiz-app</module>
+        <module>nabiz-ui</module>
         <module>nabiz-nats-consumer</module>
     </modules>
 
