@@ -29,10 +29,14 @@ export async function apiFetch(url, options = {}) {
         throw new Error("Oturum süresi doldu");
     }
 
+    // 204 icin gövde yok ama Spring içerik pazarlıgindan Content-Type: application/json
+    // dönebiliyor; bu durumda .json() bos gövdede patlar. Once gövdesizligi ele al.
     const contentType = response.headers.get("content-type") || "";
-    const payload = contentType.includes("json")
-        ? await response.json()
-        : await response.text();
+    const payload = response.status === 204
+        ? null
+        : contentType.includes("json")
+            ? await response.json()
+            : await response.text();
 
     if (!response.ok) {
         const errors = typeof payload === "object" && Array.isArray(payload.errors)
@@ -46,5 +50,5 @@ export async function apiFetch(url, options = {}) {
         throw requestError;
     }
 
-    return response.status === 204 ? null : payload;
+    return payload;
 }

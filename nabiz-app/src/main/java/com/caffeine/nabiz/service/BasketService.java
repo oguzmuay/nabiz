@@ -92,16 +92,11 @@ public class BasketService {
             throw new CampaignNotActiveException(campaignId);
         }
 
-        // ---- F1 CEKIRDEGI ----
-        // Tek round-trip kosullu update. affected == 0 => kosul (remaining >= q)
-        // tutmadi => stok yetmedi.
         int reserved = stockRepository.decrementIfAvailable(campaignId, RESERVE_QUANTITY);
-        if (reserved == 0) {
+        if (reserved == 0) { // Tek round-trip kosullu update. affected == 0 => kosul (remaining >= q) tutmadi => stok yetmedi.
             throw new InsufficientStockException(campaignId);
         }
 
-        // Stok dusuldu; rezervasyonu kalici kil. Ayni transaction icinde oldugu icin
-        // BasketItem yazimi patlarsa stok dusumu de geri alinir => stok kacagi yok.
         Basket basket = basketRepository.findByUserId(userId)
                 .orElseGet(() -> createBasket(userId));
 
