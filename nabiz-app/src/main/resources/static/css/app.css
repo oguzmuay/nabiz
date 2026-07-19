@@ -570,6 +570,426 @@ textarea:focus-visible {
     transform: none;
 }
 
+/* Sepet fiyat kırılımı */
+.basket-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.8fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.basket-lines-card {
+    overflow: hidden;
+}
+
+.quote-revision {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: var(--teal-700);
+    background: var(--teal-100);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.basket-lines {
+    padding: 0 24px;
+}
+
+.basket-line {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--slate-100);
+}
+
+.basket-line:last-child {
+    border-bottom: 0;
+}
+
+.basket-line-main {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+}
+
+.basket-product-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 1px solid #cce9e4;
+    border-radius: 13px;
+    color: var(--teal-700);
+    background: #effaf8;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.basket-product-copy h3,
+.basket-product-copy p {
+    margin: 0;
+}
+
+.basket-product-copy h3 {
+    color: var(--navy-950);
+    font-size: 15px;
+}
+
+.basket-product-copy p,
+.unit-price {
+    color: var(--slate-500);
+    font-size: 12px;
+}
+
+.unit-price {
+    display: inline-block;
+    margin-top: 4px;
+}
+
+.basket-line-price {
+    display: grid;
+    justify-items: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.basket-line-price strong {
+    color: var(--navy-950);
+    font-size: 17px;
+}
+
+.old-price {
+    color: var(--slate-500);
+    font-size: 12px;
+    text-decoration: line-through;
+}
+
+.line-adjustments {
+    display: grid;
+    gap: 7px;
+    margin: 14px 0 0 60px;
+    padding: 11px 13px;
+    border-left: 2px solid #b8e3dc;
+    border-radius: 0 8px 8px 0;
+    background: #f7fbfa;
+}
+
+.price-adjustment {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--slate-700);
+    font-size: 12px;
+}
+
+.price-adjustment > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.price-adjustment strong,
+.discount-row dd {
+    color: var(--success);
+    font-variant-numeric: tabular-nums;
+}
+
+.adjustment-mark {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--success);
+    background: var(--success-bg);
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.no-adjustment {
+    margin: 12px 0 0 60px;
+    color: var(--slate-500);
+    font-size: 12px;
+}
+
+.basket-summary-card {
+    position: sticky;
+    top: 92px;
+    overflow: hidden;
+}
+
+.basket-summary-head {
+    padding: 22px 22px 18px;
+    border-bottom: 1px solid var(--slate-200);
+}
+
+.basket-summary-head h2,
+.basket-summary-head p {
+    margin-top: 0;
+}
+
+.basket-summary-head h2 {
+    margin-bottom: 4px;
+    color: var(--navy-950);
+    font-size: 20px;
+}
+
+.basket-summary-head .muted {
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+.basket-totals {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+    padding: 20px 22px 16px;
+}
+
+.basket-totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.basket-totals dt {
+    color: var(--slate-500);
+}
+
+.basket-totals dd {
+    margin: 0;
+    color: var(--navy-950);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.basket-adjustments {
+    margin: 0 22px 18px;
+    padding: 13px;
+    border: 1px solid #cce9e4;
+    border-radius: var(--radius-sm);
+    background: #f7fbfa;
+}
+
+.basket-adjustments > p {
+    margin: 0 0 9px;
+    color: var(--teal-700);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.basket-grand-total {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-top: 1px solid var(--slate-200);
+    color: var(--navy-950);
+    background: #fbfcfd;
+    font-weight: 750;
+}
+
+.basket-grand-total strong {
+    font-size: 24px;
+    letter-spacing: -0.03em;
+}
+
+.basket-pay-button {
+    width: calc(100% - 44px);
+    margin: 18px 22px 8px;
+}
+
+.basket-price-note {
+    margin: 0;
+    padding: 0 22px 20px;
+    color: var(--slate-500);
+    font-size: 11px;
+    text-align: center;
+}
+
+@media (max-width: 860px) {
+    .basket-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .basket-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 560px) {
+    .basket-line-main {
+        grid-template-columns: 40px minmax(0, 1fr);
+    }
+
+    .basket-line-price {
+        grid-column: 2;
+        justify-items: start;
+        margin-top: 6px;
+    }
+
+    .line-adjustments,
+    .no-adjustment {
+        margin-left: 54px;
+    }
+}
+
+/* Fiyat kuralı çalışma alanı */
+.pricing-empty-action {
+    margin-top: 22px;
+}
+
+.pricing-draft {
+    margin-top: 30px;
+}
+
+.pricing-draft-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.pricing-draft-header .section-heading {
+    margin: 0;
+}
+
+.pricing-draft-header .muted {
+    margin: 7px 0 0;
+}
+
+.pricing-toolbar,
+.pricing-rule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pricing-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.pricing-phases {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.pricing-phases .card + .card {
+    margin-top: 0;
+}
+
+.pricing-rule-list {
+    padding: 8px 20px;
+}
+
+.pricing-rule {
+    display: grid;
+    gap: 14px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--slate-100);
+}
+
+.pricing-rule:last-child {
+    border-bottom: 0;
+}
+
+.pricing-rule-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.pricing-order {
+    display: grid;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--teal-700);
+    background: var(--teal-100);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.pricing-rule h4,
+.pricing-rule p {
+    margin: 0;
+}
+
+.pricing-rule p,
+.pricing-rule ul {
+    color: var(--slate-500);
+    font-size: 13px;
+}
+
+.pricing-rule ul {
+    margin: 7px 0 0;
+    padding-left: 18px;
+}
+
+.pricing-phase-empty {
+    padding: 30px 16px;
+}
+
+.pricing-validation {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border: 1px solid #efc9c5;
+    border-radius: var(--radius-sm);
+    color: var(--danger);
+    background: var(--danger-bg);
+    font-size: 14px;
+}
+
+.pricing-validation ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.condition-builder {
+    margin: 2px 0 0;
+    padding: 18px;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+}
+
+.condition-builder legend {
+    padding: 0 6px;
+    color: var(--navy-950);
+    font-weight: 750;
+}
+
+.condition-builder > .field-help {
+    margin: -5px 0 16px;
+}
+
+.condition-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.condition-row .field {
+    margin: 0;
+}
+
+.condition-row .remove-condition {
+    min-height: 48px;
+}
+
 /* Siparis ve rapor ozetleri */
 .order-card {
     overflow: hidden;
@@ -917,6 +1337,10 @@ textarea:focus-visible {
     .login-visual {
         display: none;
     }
+
+    .pricing-phases {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 640px) {
@@ -971,5 +1395,20 @@ textarea:focus-visible {
 
     .login-panel {
         padding: 32px 22px;
+    }
+
+    .pricing-draft-header,
+    .pricing-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pricing-summary-grid,
+    .condition-row {
+        grid-template-columns: 1fr;
+    }
+
+    .condition-row .remove-condition {
+        min-height: 40px;
     }
 }

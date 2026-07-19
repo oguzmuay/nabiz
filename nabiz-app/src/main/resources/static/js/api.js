@@ -35,10 +35,15 @@ export async function apiFetch(url, options = {}) {
         : await response.text();
 
     if (!response.ok) {
+        const errors = typeof payload === "object" && Array.isArray(payload.errors)
+            ? payload.errors.map(error => typeof error === "object" ? error.message : error)
+            : [];
         const message = typeof payload === "object"
-            ? [payload.message || payload.detail, ...(payload.errors || [])].filter(Boolean).join(" · ")
+            ? [payload.message || payload.detail, ...errors].filter(Boolean).join(" · ")
             : payload;
-        throw new Error(message || `İstek tamamlanamadı (${response.status})`);
+        const requestError = new Error(message || `İstek tamamlanamadı (${response.status})`);
+        requestError.payload = payload;
+        throw requestError;
     }
 
     return response.status === 204 ? null : payload;

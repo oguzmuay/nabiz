@@ -25,6 +25,18 @@ public interface BasketItemRepository extends JpaRepository<BasketItem, Long> {
             """)
     List<BasketItemRow> findItemsByUserAndStatus(Long userId, BasketItemStatus status);
 
+    @Query("""
+            SELECT bi
+            FROM BasketItem bi
+            JOIN FETCH bi.product
+            JOIN FETCH bi.campaign
+            WHERE bi.basket.id = :basketId AND bi.status = :status
+            ORDER BY bi.createdAt, bi.id
+            """)
+    List<BasketItem> findItemsForPricing(
+            @Param("basketId") Long basketId,
+            @Param("status") BasketItemStatus status);
+
     default Integer expireIdleBasketItems(Integer timeoutSeconds, Integer batchSize) {
         if (timeoutSeconds == null || timeoutSeconds <= 0) {
             throw new IllegalArgumentException("p_timeout_seconds must be positive");
@@ -51,7 +63,7 @@ public interface BasketItemRepository extends JpaRepository<BasketItem, Long> {
                 FROM candidates
                 WHERE basket_item.id = candidates.id
                   AND basket_item.status = 'ACTIVE'
-                RETURNING basket_item.campaign_id, basket_item.quantity
+                RETURNING basket_item.basket_id, basket_item.campaign_id, basket_item.quantity
             ), restored_stock AS (
                 UPDATE stock
                 SET remaining = stock.remaining + expired_by_campaign.quantity
@@ -62,6 +74,11 @@ public interface BasketItemRepository extends JpaRepository<BasketItem, Long> {
                 ) expired_by_campaign
                 WHERE stock.campaign_id = expired_by_campaign.campaign_id
                 RETURNING stock.campaign_id
+            ), advanced_baskets AS (
+                UPDATE basket
+                SET pricing_revision = basket.pricing_revision + 1
+                WHERE basket.id IN (SELECT DISTINCT basket_id FROM expired)
+                RETURNING basket.id
             )
             SELECT COUNT(*)::INTEGER
             FROM expired

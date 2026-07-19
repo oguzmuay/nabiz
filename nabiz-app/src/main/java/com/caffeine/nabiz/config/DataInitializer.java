@@ -157,6 +157,7 @@ public class DataInitializer implements ApplicationRunner {
         Order order = new Order();
         order.setUser(user);
         order.setStatus(OrderStatus.PAID);
+        order.setTotalAmount(new BigDecimal("400.0000"));
         OrderItem item = new OrderItem();
         item.setOrder(order);
         item.setProduct(coffee);

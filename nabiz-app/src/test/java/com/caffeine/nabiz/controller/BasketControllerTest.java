@@ -2,6 +2,8 @@ package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.model.AppUser;
 import com.caffeine.nabiz.model.Role;
+import com.caffeine.nabiz.pricing.BasketQuoteDetails;
+import com.caffeine.nabiz.pricing.BasketQuoteService;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.security.SecurityConfig;
 import com.caffeine.nabiz.service.BasketService;
@@ -13,6 +15,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Optional;
+import java.math.BigDecimal;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -32,6 +36,9 @@ class BasketControllerTest {
 
     @MockitoBean
     private BasketService basketService;
+
+    @MockitoBean
+    private BasketQuoteService basketQuoteService;
 
     @Test
     void userAccountCanReserveForItsOwnUserId() throws Exception {
@@ -123,6 +130,23 @@ class BasketControllerTest {
                 .andExpect(status().isOk());
 
         verify(basketService).getBasket(52L);
+    }
+
+    @Test
+    void userCanReadOnlyItsOwnPriceBreakdown() throws Exception {
+        when(basketQuoteService.findCurrentDetailsForUser(41L)).thenReturn(Optional.of(
+                new BasketQuoteDetails(
+                        9, 7, 2, 11L,
+                        new BigDecimal("1000"), new BigDecimal("900"),
+                        new BigDecimal("-100"), new BigDecimal("800"),
+                        List.of(), List.of())));
+
+        mockMvc.perform(get("/basket/quote")
+                        .param("userId", "99")
+                        .with(user(principal("user", Role.ROLE_USER, 41L))))
+                .andExpect(status().isOk());
+
+        verify(basketQuoteService).findCurrentDetailsForUser(41L);
     }
 
     private AppUserPrincipal principal(String username, Role role, Long userId) {

@@ -2,9 +2,15 @@ package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.exception.CampaignNotActiveException;
 import com.caffeine.nabiz.exception.InsufficientStockException;
+import com.caffeine.nabiz.pricing.admin.PricingAdminConflictException;
+import com.caffeine.nabiz.pricing.admin.PricingAdminController;
+import com.caffeine.nabiz.pricing.admin.PricingAdminModels.ValidationIssue;
+import com.caffeine.nabiz.pricing.admin.PricingAdminValidationException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,7 +19,8 @@ import java.util.List;
 
 // REST ekranlari hata halinde HTML error sayfasi yerine tahmin edilebilir JSON alir.
 @RestControllerAdvice(assignableTypes = {
-        BasketController.class, CampaignController.class, AdminUiRestController.class
+        BasketController.class, CampaignController.class, AdminUiRestController.class,
+        PricingAdminController.class
 })
 public class RestExceptionHandler {
 
@@ -21,6 +28,21 @@ public class RestExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError conflict(RuntimeException exception) {
         return new ApiError(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(PricingAdminConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError pricingConflict(PricingAdminConflictException exception) {
+        return new ApiError(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(PricingAdminValidationException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    public PricingValidationError pricingValidation(PricingAdminValidationException exception) {
+        return new PricingValidationError(
+                exception.getMessage(),
+                exception.getIssues().stream().map(ValidationIssue::message).toList(),
+                exception.getIssues());
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
@@ -44,6 +66,24 @@ public class RestExceptionHandler {
         return new ApiError("Gönderilen alanları kontrol edin", errors);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError unreadableMessage(HttpMessageNotReadableException exception) {
+        return new ApiError("İstek gövdesi okunamadı; alan tiplerini kontrol edin", List.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError invalidPathValue(MethodArgumentTypeMismatchException exception) {
+        return new ApiError("Yol parametresi geçersiz: " + exception.getName(), List.of());
+    }
+
     public record ApiError(String message, List<String> errors) {
+    }
+
+    public record PricingValidationError(
+            String message,
+            List<String> errors,
+            List<ValidationIssue> validation) {
     }
 }

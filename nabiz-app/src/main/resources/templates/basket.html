@@ -13,51 +13,59 @@
         <div>
             <p class="eyebrow">Alışveriş özeti</p>
             <h1 class="page-title">Sepetim</h1>
-            <p class="page-description">Sepetinizdeki kampanyalı ürünleri ve güncel tutarlarını inceleyin.</p>
+            <p class="page-description">Her ürünün kampanya fiyatından başlayıp uygulanan kurallarla nasıl değiştiğini görün.</p>
         </div>
     </div>
 
     <div id="basket-feedback" hidden></div>
 
-    <div>
-        <div class="notice">
-            Sepet REST servisinden yüklenir. Fiyatlar sepet görüntülendiğinde güncel kampanya üzerinden hesaplanır.
-        </div>
+    <div class="notice notice-success">
+        Bu fiyat teklifi sepet revizyonunuz için sabitlendi. Yeni ürün veya rezervasyon süresi dolumu yeni bir teklif üretir.
+    </div>
 
-        <section class="card" aria-labelledby="basket-list-title">
+    <div id="basket-loading" class="card loading-state" role="status">Fiyat teklifiniz yükleniyor…</div>
+
+    <div id="basket-content" class="basket-layout" hidden>
+        <section class="card basket-lines-card" aria-labelledby="basket-list-title">
             <div class="card-header">
                 <div>
-                    <h2 class="card-title" id="basket-list-title">Sepet ürünleri</h2>
-                    <p class="card-subtitle">Yalnızca aktif sepet kalemleri gösterilir.</p>
+                    <h2 class="card-title" id="basket-list-title">Ürünler ve fiyat yolculuğu</h2>
+                    <p class="card-subtitle">Kalem kuralları yalnızca eşleşen ürünün altında gösterilir.</p>
                 </div>
+                <span id="quote-revision" class="quote-revision"></span>
             </div>
-            <div id="basket-loading" class="loading-state" role="status">Sepet yükleniyor…</div>
-            <div id="basket-table" class="table-wrap" hidden>
-                <table class="data-table">
-                    <thead>
-                    <tr>
-                        <th>Ürün</th>
-                        <th>Kampanya</th>
-                        <th>Adet</th>
-                        <th>Birim fiyat</th>
-                        <th class="text-right">Satır tutarı</th>
-                    </tr>
-                    </thead>
-                    <tbody id="basket-rows"></tbody>
-                </table>
-            </div>
-            <div id="basket-empty" class="empty-state" hidden>
-                <span class="empty-icon" aria-hidden="true">0</span>
-                <h2>Sepetiniz boş</h2>
-                <p>Kampanyalı ürün eklediğinizde sepetiniz burada görünecek.</p>
-            </div>
-            <div id="basket-footer" class="card-footer" hidden>
-                <span class="summary-label">Ödeme adımı rezervasyon akışı tamamlandığında açılacaktır.</span>
-                <!-- Display-only: F1/pay gelince /baskets/pay'e POST eden form baglanacak. -->
-                <button class="btn" type="button" disabled="disabled">Ödemeye geç</button>
-            </div>
+            <div id="basket-lines" class="basket-lines"></div>
         </section>
+
+        <aside class="card basket-summary-card" aria-labelledby="basket-summary-title">
+            <div class="basket-summary-head">
+                <p class="eyebrow">Sabit fiyat teklifi</p>
+                <h2 id="basket-summary-title">Sipariş özeti</h2>
+                <p id="quote-version" class="muted"></p>
+            </div>
+            <dl class="basket-totals">
+                <div><dt>Kampanyalı ürünler</dt><dd id="summary-initial">—</dd></div>
+                <div class="discount-row"><dt>Kalem indirimleri</dt><dd id="summary-line-discount">—</dd></div>
+                <div class="discount-row"><dt>Sepet indirimleri</dt><dd id="summary-basket-discount">—</dd></div>
+            </dl>
+            <div id="basket-adjustments" class="basket-adjustments" hidden>
+                <p>Sepet kuralları</p>
+                <div id="basket-adjustment-list"></div>
+            </div>
+            <div class="basket-grand-total">
+                <span>Ödenecek toplam</span>
+                <strong id="summary-final">—</strong>
+            </div>
+            <button id="pay-button" class="btn basket-pay-button" type="button">Güvenli ödemeye geç</button>
+            <p class="basket-price-note">Ödeme bu teklifin ürün ve sepet kırılımını siparişe aynen kaydeder.</p>
+        </aside>
     </div>
+
+    <section id="basket-empty" class="card empty-state" hidden>
+        <span class="empty-icon" aria-hidden="true">0</span>
+        <h2>Sepetiniz boş</h2>
+        <p>Kampanyalı ürün eklediğinizde fiyat kırılımınız burada görünecek.</p>
+    </section>
 </main>
 <script type="module" th:src="@{/js/basket.js}"></script>
 </body>

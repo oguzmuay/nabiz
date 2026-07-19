@@ -15,6 +15,7 @@
         <a th:href="@{/ui/campaigns}">Kampanyalar</a>
         <a sec:authorize="hasRole('USER')" th:href="@{/ui/basket}">Sepet</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/campaigns/new}">Kampanya oluştur</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/pricing-rules}">Fiyat kuralları</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/orders}">Siparişler</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/reports}">Raporlar</a>
     </nav>

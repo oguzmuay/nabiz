@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,8 +32,13 @@ public class Order extends BaseEntity {
     // F7 (gunun siparisleri) bu alana dayanir. F6 rezervasyon suresi artik
     // BasketItem'da (Karar 14b); Order odeme aninda dogdugu icin PAID baslar.
     // Siparis + kalemleri tek transaction'da yazilir; PERSIST cascade bunu saglar.
-    // Toplam tutar saklanmaz, kalemlerin snapshot'larindan turetilir.
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
     private List<OrderItem> items = new ArrayList<>();
+
+    @Column(name = "total_amount", nullable = false, precision = 19, scale = 4)
+    private BigDecimal totalAmount;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    private List<OrderAdjustment> adjustments = new ArrayList<>();
 
 }

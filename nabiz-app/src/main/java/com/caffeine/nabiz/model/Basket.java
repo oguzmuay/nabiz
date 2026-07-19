@@ -2,6 +2,7 @@ package com.caffeine.nabiz.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.AccessLevel;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -24,9 +25,17 @@ public class Basket extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private AppUser user;
 
+    @Setter(AccessLevel.NONE)
+    @Column(name = "pricing_revision", nullable = false)
+    private long pricingRevision;
+
     // Kalemler sepetle ayni transaction'da yazilir; PERSIST cascade bunu saglar
     // (Order.items ile ayni desen). Sepetin durumu yok; yasam dongusu kalemde.
     @OneToMany(mappedBy = "basket", cascade = CascadeType.PERSIST)
     private List<BasketItem> items = new ArrayList<>();
+
+    public long advancePricingRevision() {
+        return ++pricingRevision;
+    }
 
 }

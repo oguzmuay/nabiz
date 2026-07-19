@@ -1,9 +1,12 @@
 package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.model.dto.BasketItemRow;
+import com.caffeine.nabiz.pricing.BasketQuoteDetails;
+import com.caffeine.nabiz.pricing.BasketQuoteService;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.service.BasketService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +20,11 @@ import java.util.List;
 public class BasketController {
 
     private final BasketService basketService;
+    private final BasketQuoteService basketQuoteService;
 
-    public BasketController(BasketService basketService) {
+    public BasketController(BasketService basketService, BasketQuoteService basketQuoteService) {
         this.basketService = basketService;
+        this.basketQuoteService = basketQuoteService;
     }
 
     // Secilen kampanyadan 1 adet rezerve eder: kampanya kovasindan atomik stok
@@ -35,8 +40,11 @@ public class BasketController {
     // Kullanicinin sepetindeki ACTIVE kalemleri tek bir Order'a cevirir; her kalem
     // OrderItem'a donusur ve fiyat tam bu anda snapshot'lanir (Karar 14). Tek transaction.
     @PostMapping("/pay")
-    public void pay(@RequestParam("userId") Long userId) {
-        basketService.pay(userId);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void pay(
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @RequestParam(value = "userId", required = false) Long requestedUserId) {
+        basketService.pay(resolveUserId(principal, requestedUserId));
     }
 
     // Sepet: kullanicinin ACTIVE kalemlerini canli fiyatla dondurur.
@@ -45,6 +53,16 @@ public class BasketController {
             @AuthenticationPrincipal AppUserPrincipal principal,
             @RequestParam(value = "userId", required = false) Long requestedUserId) {
         return basketService.getBasket(resolveUserId(principal, requestedUserId));
+    }
+
+    @GetMapping("/quote")
+    public ResponseEntity<BasketQuoteDetails> getQuote(
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @RequestParam(value = "userId", required = false) Long requestedUserId) {
+        return basketQuoteService
+                .findCurrentDetailsForUser(resolveUserId(principal, requestedUserId))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     private Long resolveUserId(AppUserPrincipal principal, Long requestedUserId) {

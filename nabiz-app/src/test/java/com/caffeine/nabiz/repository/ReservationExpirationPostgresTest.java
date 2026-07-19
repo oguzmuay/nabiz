@@ -95,6 +95,10 @@ class ReservationExpirationPostgresTest {
         assertThat(status(elevenMinutesOld)).isEqualTo("EXPIRED");
         assertThat(status(converted)).isEqualTo("CONVERTED");
         assertThat(stock(fixture.campaignId())).isEqualTo(102);
+        assertThat(sql.queryForObject(
+                "SELECT pricing_revision FROM basket WHERE id = ?",
+                Long.class,
+                fixture.basketId())).isEqualTo(1L);
     }
 
     @Test
@@ -219,6 +223,7 @@ class ReservationExpirationPostgresTest {
         Order order = new Order();
         order.setUser(user);
         order.setStatus(OrderStatus.PAID);
+        order.setTotalAmount(BigDecimal.ZERO);
 
         Report report = new Report();
         report.setReportDate(LocalDate.of(2026, 7, 18));
