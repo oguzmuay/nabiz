@@ -12,7 +12,6 @@ COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 COPY nabiz-pricing-engine/pom.xml nabiz-pricing-engine/
 COPY nabiz-app/pom.xml nabiz-app/
-COPY nabiz-ui/pom.xml nabiz-ui/
 COPY nabiz-nats-consumer/pom.xml nabiz-nats-consumer/
 
 COPY nabiz-pricing-engine/src/ nabiz-pricing-engine/src/

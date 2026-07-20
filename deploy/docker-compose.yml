@@ -45,22 +45,6 @@ services:
       - nabiz-net
     restart: unless-stopped
 
-  nabiz-ui:
-    build:
-      context: ..
-      dockerfile: nabiz-ui/Dockerfile
-    image: nabiz/nabiz-ui:${TAG:-dev}
-    environment:
-      NABIZ_BACKEND_URL: http://nabiz-app:8080
-      UI_PORT: 8081
-    ports:
-      - "${UI_PORT:-8081}:8081"
-    depends_on:
-      - nabiz-app
-    networks:
-      - nabiz-net
-    restart: unless-stopped
-
   nabiz-nats-consumer:
     build:
       context: ..

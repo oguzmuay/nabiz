@@ -11,7 +11,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-// Stateless REST security. Form-login and browser CSRF protection live in nabiz-ui;
+// Stateless REST security. Form-login and browser CSRF protection live in the
+// full-stack branch's nabiz-ui module;
 // business authorization remains enforced here for every proxied request.
 @Configuration
 public class SecurityConfig {

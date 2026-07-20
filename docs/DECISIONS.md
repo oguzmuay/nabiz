@@ -1133,6 +1133,11 @@ semantik olarak ayrılır; her biri kendi sorgu profiline temiz oturur.
 
 ## Karar 15 — Demo arayüzü + basit form-login security (bilinçli olarak orijinal kapsam dışı)
 
+**Branch kapsamı (2026-07-20):** Bu kararın UI/Form-login uygulaması yalnızca
+`full-stack` branch'inde bulunur. Mülakat için kanonik `main` branch'i, aşağıdaki
+demo sunum katmanını içermez; ödevde istenen backend endpoint'leri, scheduler/worker
+sınıfları ve testler iki branch'te de korunur.
+
 **Bağlam:** Ödev backend odaklı; auth ve UI bilinçli olarak kapsam dışıydı
 (LIMITATIONS §7, ROADMAP "yapılmayacaklar"). Gezinme/demo amacıyla — çekirdek
 doğruluk işine dokunmadan — server-rendered bir arayüz ve basit bir kimlik
@@ -1226,9 +1231,10 @@ HTML yolu UI'da hem REST yolları backend'de `ROLE_ADMIN` ile korunur.
 
 ## Karar 16 — Fiyat motoru ve MVC arayüzü ayrı deploy edilebilir modüllerdir
 
-**Değişiklik (2026-07-19):** Reactor dört modüldür: saf hesaplama kütüphanesi
-`nabiz-pricing-engine`, REST/backend uygulaması `nabiz-app`, çalıştırılabilir
-Thymeleaf/MVC uygulaması `nabiz-ui` ve mevcut `nabiz-nats-consumer`.
+**Değişiklik (2026-07-19, branch ayrımı 2026-07-20):** `main` reactor'ü üç
+modüldür: saf hesaplama kütüphanesi `nabiz-pricing-engine`, REST/backend uygulaması
+`nabiz-app` ve `nabiz-nats-consumer`. `full-stack` branch'i aynı backend kapsamına
+çalıştırılabilir Thymeleaf/MVC uygulaması `nabiz-ui` modülünü ekler.
 
 **Fiyat motoru seam'i:** Backend motorun JPA entity'lerini, repository'lerini veya
 Spring bean'lerini görmesini istemez. Bu nedenle motorun dış interface'i tek
