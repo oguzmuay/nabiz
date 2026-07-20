@@ -1,6 +1,7 @@
 package com.caffeine.nabiz.config;
 
 import com.caffeine.nabiz.model.*;
+import com.caffeine.nabiz.model.entity.*;
 import com.caffeine.nabiz.repository.*;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

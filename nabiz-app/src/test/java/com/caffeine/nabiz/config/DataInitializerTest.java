@@ -1,7 +1,7 @@
 package com.caffeine.nabiz.config;
 
-import com.caffeine.nabiz.model.AppUser;
-import com.caffeine.nabiz.model.Product;
+import com.caffeine.nabiz.model.entity.AppUser;
+import com.caffeine.nabiz.model.entity.Product;
 import com.caffeine.nabiz.model.Role;
 import com.caffeine.nabiz.repository.*;
 import org.junit.jupiter.api.Test;

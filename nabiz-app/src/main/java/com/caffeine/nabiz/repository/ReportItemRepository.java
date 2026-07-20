@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.repository;
 
-import com.caffeine.nabiz.model.ReportItem;
+import com.caffeine.nabiz.model.entity.ReportItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

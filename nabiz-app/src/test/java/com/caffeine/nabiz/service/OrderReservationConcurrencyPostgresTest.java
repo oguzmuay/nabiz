@@ -1,8 +1,9 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.cache.BasketQuoteCache;
 import com.caffeine.nabiz.AbstractPostgresTest;
 import com.caffeine.nabiz.exception.InsufficientStockException;
-import com.caffeine.nabiz.model.dto.PricingCalculation;
+import com.caffeine.nabiz.model.dto.pricing.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingContext;
 import com.caffeine.nabiz.pricing.PricingEngine;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,8 +1,8 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.AppUser;
+import com.caffeine.nabiz.model.entity.AppUser;
 import com.caffeine.nabiz.model.Role;
-import com.caffeine.nabiz.model.dto.BasketQuoteDetails;
+import com.caffeine.nabiz.model.dto.basket.BasketQuoteDetails;
 import com.caffeine.nabiz.service.BasketQuoteService;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.security.SecurityConfig;

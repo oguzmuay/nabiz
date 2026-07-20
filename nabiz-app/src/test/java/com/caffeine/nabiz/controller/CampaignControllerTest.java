@@ -1,8 +1,8 @@
 package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.Product;
-import com.caffeine.nabiz.model.dto.CampaignDto;
+import com.caffeine.nabiz.model.entity.Product;
+import com.caffeine.nabiz.model.dto.campaign.CampaignDto;
 import com.caffeine.nabiz.service.CampaignService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CampaignControllerTest {
 
     @Test
-    void listReturnsFieldsCalculatedForRestScreen() throws Exception {
+    void activeReturnsFieldsCalculatedForRestScreen() throws Exception {
         CampaignService campaignService = mock(CampaignService.class);
         Product product = new Product();
         product.setName("Filtre Kahve");
@@ -36,13 +36,13 @@ class CampaignControllerTest {
                 new BigDecimal("100"),
                 Instant.parse("2026-07-18T00:00:00Z"),
                 Instant.parse("2026-07-19T00:00:00Z"));
-        when(campaignService.list()).thenReturn(List.of(campaign));
+        when(campaignService.active()).thenReturn(List.of(campaign));
 
         MockMvc mockMvc = MockMvcBuilders
                 .standaloneSetup(new CampaignController(campaignService))
                 .build();
 
-        mockMvc.perform(get("/campaigns"))
+        mockMvc.perform(get("/campaigns/active"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.campaigns[0].id").value(12))
                 .andExpect(jsonPath("$.campaigns[0].productName").value("Filtre Kahve"))

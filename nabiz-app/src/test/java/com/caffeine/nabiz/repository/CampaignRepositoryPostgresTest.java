@@ -1,12 +1,12 @@
 package com.caffeine.nabiz.repository;
 
 import com.caffeine.nabiz.AbstractPostgresTest;
-import com.caffeine.nabiz.model.Campaign;
+import com.caffeine.nabiz.model.entity.Campaign;
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.Product;
+import com.caffeine.nabiz.model.entity.Product;
 import com.caffeine.nabiz.model.ProductCategory;
-import com.caffeine.nabiz.model.Stock;
-import com.caffeine.nabiz.model.dto.CampaignDto;
+import com.caffeine.nabiz.model.entity.Stock;
+import com.caffeine.nabiz.model.dto.campaign.CampaignDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;

@@ -1,13 +1,14 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.adapter.pricing.PricingRuleSetAdapter;
 import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.Segment;
-import com.caffeine.nabiz.model.RuleCondition;
-import com.caffeine.nabiz.model.RuleDefinition;
+import com.caffeine.nabiz.model.entity.RuleCondition;
+import com.caffeine.nabiz.model.entity.RuleDefinition;
 import com.caffeine.nabiz.model.RuleEffectType;
 import com.caffeine.nabiz.model.RulePhase;
 import com.caffeine.nabiz.model.RuleSetStatus;
-import com.caffeine.nabiz.model.RuleSetVersion;
+import com.caffeine.nabiz.model.entity.RuleSetVersion;
 import com.caffeine.nabiz.pricing.PricingContext;
 import com.caffeine.nabiz.pricing.PricingEngine;
 import com.caffeine.nabiz.pricing.PricingLine;

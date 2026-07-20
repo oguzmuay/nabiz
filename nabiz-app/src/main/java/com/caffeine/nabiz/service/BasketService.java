@@ -1,23 +1,23 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.model.dto.basket.BasketPricingSnapshot;
 import com.caffeine.nabiz.exception.CampaignNotActiveException;
 import com.caffeine.nabiz.exception.InsufficientStockException;
-import com.caffeine.nabiz.model.Basket;
-import com.caffeine.nabiz.model.BasketItem;
+import com.caffeine.nabiz.model.entity.Basket;
+import com.caffeine.nabiz.model.entity.BasketItem;
 import com.caffeine.nabiz.model.BasketItemStatus;
-import com.caffeine.nabiz.model.BasketQuote;
-import com.caffeine.nabiz.model.Campaign;
+import com.caffeine.nabiz.model.entity.BasketQuote;
+import com.caffeine.nabiz.model.entity.Campaign;
 import com.caffeine.nabiz.model.Segment;
-import com.caffeine.nabiz.model.Order;
-import com.caffeine.nabiz.model.OrderAdjustment;
-import com.caffeine.nabiz.model.OrderItem;
+import com.caffeine.nabiz.model.entity.Order;
+import com.caffeine.nabiz.model.entity.OrderAdjustment;
+import com.caffeine.nabiz.model.entity.OrderItem;
 import com.caffeine.nabiz.model.OrderStatus;
-import com.caffeine.nabiz.model.Outbox;
+import com.caffeine.nabiz.model.entity.Outbox;
 import com.caffeine.nabiz.pricing.PricingContext;
-import com.caffeine.nabiz.model.dto.OrderCreatedEvent;
-import com.caffeine.nabiz.model.dto.PricingCalculation;
+import com.caffeine.nabiz.model.event.order.OrderCreatedEvent;
+import com.caffeine.nabiz.model.dto.pricing.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingLine;
-import com.caffeine.nabiz.service.PricingService;
 import com.caffeine.nabiz.repository.BasketItemRepository;
 import com.caffeine.nabiz.repository.BasketQuoteRepository;
 import com.caffeine.nabiz.repository.BasketRepository;
@@ -46,8 +46,6 @@ import java.util.stream.Collectors;
 @Service
 public class BasketService {
 
-    // Senaryonun tanimi geregi reserve tek adet rezerve eder ("bir adet"); kova
-    // dusumu yine :quantity ile calisir, burada q=1.
     private static final int RESERVE_QUANTITY = 1;
 
     private final CampaignRepository campaignRepository;
@@ -83,27 +81,18 @@ public class BasketService {
         this.objectMapper = objectMapper;
     }
 
-    // F1 (Karar 6, 14a): kampanya kovasindan kosullu atomic stok dusumu + ACTIVE
-    // BasketItem, tek transaction. Dogruluk uygulama kodunda degil DB'nin kosullu
-    // update'inde: iki pod ayni son adede saldirsa bile "remaining >= :q" satir
-    // kilidiyle serilesir, kova eksiye dusmez.
     @Transactional
     public void reserve(Long userId, Long campaignId) {
-        // Kampanyayi okuruz: urun referansi + zaman penceresi buradan gelir. Bunlar
-        // yarisilan veri DEGIL; yarisilan tek sey stok kovasi (asagidaki atomic update).
         Campaign campaign = campaignRepository.findById(campaignId)
                 .orElseThrow(() -> new EntityNotFoundException("Kampanya bulunamadi: " + campaignId));
 
-        // Zaman penceresi eszamanlilik-kritik degil: pencere iki pod'da ayni gorunur,
-        // sinirdaki mikro-yaris onemsiz. Bu yuzden burada okuma-kontrol yeterli;
-        // DB kisitina yaslanan tek sey stok (asagida).
         Instant now = Instant.now();
         if (now.isBefore(campaign.getStartsAt()) || now.isAfter(campaign.getEndsAt())) {
             throw new CampaignNotActiveException(campaignId);
         }
 
         int reserved = stockRepository.decrementIfAvailable(campaignId, RESERVE_QUANTITY);
-        if (reserved == 0) { // Tek round-trip kosullu update. affected == 0 => kosul (remaining >= q) tutmadi => stok yetmedi.
+        if (reserved == 0) {
             throw new InsufficientStockException(campaignId);
         }
 
@@ -118,9 +107,6 @@ public class BasketService {
         item.setStatus(BasketItemStatus.ACTIVE);
         basketItemRepository.save(item);
 
-        // T2.6/T2.7: yeni kalem bütün ACTIVE sepeti fiyatlandırır; revizyon ve
-        // kalıcı quote stok/kalem ile aynı transaction'dadır. Runtime kural hatası
-        // sessizce atlanmaz ve transaction'ın tamamını rollback eder.
         long pricingRevision = basket.advancePricingRevision();
         BasketPricingSnapshot snapshot = pricingSnapshot(userId, basket.getId());
         PricingCalculation calculation = pricingService.calculateVersioned(
@@ -150,8 +136,6 @@ public class BasketService {
         basketQuoteRepository.save(quote);
     }
 
-    // Kullanici basina tek sepet (Karar 14c). Ilk reserve'de olusur, sonra yeniden
-    // kullanilir. getReferenceById DB'ye gitmeden lazy proxy verir (yalnizca FK'yi yazariz).
     private Basket createBasket(Long userId) {
         Basket basket = new Basket();
         basket.setUser(userRepository.getReferenceById(userId));
@@ -187,9 +171,6 @@ public class BasketService {
             case FIXED_PRICE -> campaign.getDiscountValue();
         };
         return price.setScale(2, RoundingMode.HALF_UP);
-    }
-
-    private record BasketPricingSnapshot(PricingContext context, List<BasketItem> items) {
     }
 
     @Transactional
@@ -238,7 +219,6 @@ public class BasketService {
                         adjustment.getAmount(),
                         adjustment.getResultingAmount())));
         basket.advancePricingRevision();
-        // IDENTITY id ve DB-clock created_at bu save'de atanir; olay bunlari tasir.
         orderRepository.save(order);
         enqueueOrderCreatedEvent(order);
     }

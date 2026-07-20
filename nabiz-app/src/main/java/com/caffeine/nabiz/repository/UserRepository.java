@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.repository;
 
-import com.caffeine.nabiz.model.AppUser;
+import com.caffeine.nabiz.model.entity.AppUser;
 import com.caffeine.nabiz.model.Segment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

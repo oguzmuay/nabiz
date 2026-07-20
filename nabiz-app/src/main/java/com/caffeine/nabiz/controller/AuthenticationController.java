@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.AuthenticatedUser;
+import com.caffeine.nabiz.model.dto.auth.AuthenticatedUser;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** REST authentication seam used by the separately deployed UI. */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthenticationController {

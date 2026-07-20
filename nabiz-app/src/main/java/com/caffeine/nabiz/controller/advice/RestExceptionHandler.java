@@ -6,11 +6,11 @@ import com.caffeine.nabiz.controller.CampaignController;
 import com.caffeine.nabiz.exception.CampaignNotActiveException;
 import com.caffeine.nabiz.exception.InsufficientStockException;
 import com.caffeine.nabiz.exception.ReportConflictException;
-import com.caffeine.nabiz.model.dto.ApiError;
-import com.caffeine.nabiz.model.dto.PricingValidationError;
+import com.caffeine.nabiz.model.dto.common.ApiError;
+import com.caffeine.nabiz.model.dto.pricing.PricingValidationError;
 import com.caffeine.nabiz.exception.PricingAdminConflictException;
 import com.caffeine.nabiz.controller.PricingAdminController;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.ValidationIssue;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ValidationIssue;
 import com.caffeine.nabiz.exception.PricingAdminValidationException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
 
-// REST ekranlari hata halinde HTML error sayfasi yerine tahmin edilebilir JSON alir.
 @RestControllerAdvice(assignableTypes = {
         BasketController.class, CampaignController.class, AdminUiRestController.class,
         PricingAdminController.class

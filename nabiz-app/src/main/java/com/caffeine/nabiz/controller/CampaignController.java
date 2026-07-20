@@ -1,16 +1,14 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.CampaignDto;
-import com.caffeine.nabiz.model.dto.request.CreateCampaignRequest;
-import com.caffeine.nabiz.model.dto.request.UpdateCampaignRequest;
-import com.caffeine.nabiz.model.dto.response.CampaignListResponse;
+import com.caffeine.nabiz.model.dto.campaign.CampaignDto;
+import com.caffeine.nabiz.model.dto.campaign.CreateCampaignRequest;
+import com.caffeine.nabiz.model.dto.campaign.UpdateCampaignRequest;
+import com.caffeine.nabiz.model.dto.campaign.CampaignListResponse;
 import com.caffeine.nabiz.service.CampaignService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-// Iskelet: request/response gövdeleri henuz baglanmadi. Yol/metot eslemeleri
-// niyeti gostersin diye var; imzalar sonraki adimda DTO'larla doldurulacak.
 @RestController
 @RequestMapping("/campaigns")
 public class CampaignController {

@@ -2,10 +2,10 @@ package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.controller.advice.RestExceptionHandler;
 import com.caffeine.nabiz.exception.PricingAdminValidationException;
-import com.caffeine.nabiz.model.dto.PricingAdminModels;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.CatalogView;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.RuleSetView;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.ValidationView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.CatalogView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.RuleSetView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ValidationView;
 import com.caffeine.nabiz.model.RuleSetStatus;
 import com.caffeine.nabiz.security.SecurityConfig;
 import com.caffeine.nabiz.service.PricingAdminService;

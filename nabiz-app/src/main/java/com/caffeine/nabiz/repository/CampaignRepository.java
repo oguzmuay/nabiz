@@ -1,7 +1,7 @@
 package com.caffeine.nabiz.repository;
 
-import com.caffeine.nabiz.model.Campaign;
-import com.caffeine.nabiz.model.dto.CampaignDto;
+import com.caffeine.nabiz.model.entity.Campaign;
+import com.caffeine.nabiz.model.dto.campaign.CampaignDto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -34,7 +34,7 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
 
     // JPA Query
     @Query("""
-            SELECT new com.caffeine.nabiz.model.dto.CampaignDto(
+            SELECT new com.caffeine.nabiz.model.dto.campaign.CampaignDto(
                 c.id, p.name, s.remaining, c.name, c.description, c.type, c.discountValue,
                 p.basePrice, c.startsAt, c.endsAt)
             FROM Campaign c

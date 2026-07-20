@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.repository;
 
-import com.caffeine.nabiz.model.BasketQuote;
+import com.caffeine.nabiz.model.entity.BasketQuote;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

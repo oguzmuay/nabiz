@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.OrderModels.OrderView;
+import com.caffeine.nabiz.model.dto.order.OrderModels.OrderView;
 import com.caffeine.nabiz.service.OrderService;
 import org.springframework.web.bind.annotation.*;
 

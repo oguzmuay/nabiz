@@ -3,12 +3,12 @@ package com.caffeine.nabiz.repository;
 import com.caffeine.nabiz.AbstractPostgresTest;
 
 import com.caffeine.nabiz.model.ProductCategory;
-import com.caffeine.nabiz.model.RuleCondition;
-import com.caffeine.nabiz.model.RuleDefinition;
+import com.caffeine.nabiz.model.entity.RuleCondition;
+import com.caffeine.nabiz.model.entity.RuleDefinition;
 import com.caffeine.nabiz.model.RuleEffectType;
 import com.caffeine.nabiz.model.RulePhase;
 import com.caffeine.nabiz.model.RuleSetStatus;
-import com.caffeine.nabiz.model.RuleSetVersion;
+import com.caffeine.nabiz.model.entity.RuleSetVersion;
 import com.caffeine.nabiz.model.Segment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

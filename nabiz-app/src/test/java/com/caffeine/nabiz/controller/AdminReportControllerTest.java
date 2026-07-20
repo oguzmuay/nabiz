@@ -1,13 +1,18 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.AppUser;
-import com.caffeine.nabiz.model.Report;
+import com.caffeine.nabiz.model.entity.AppUser;
+import com.caffeine.nabiz.model.entity.Report;
 import com.caffeine.nabiz.model.ReportStatus;
 import com.caffeine.nabiz.model.Role;
+import com.caffeine.nabiz.model.dto.report.ReportDetailResponse;
+import com.caffeine.nabiz.model.dto.report.ReportCommandDisposition;
+import com.caffeine.nabiz.model.dto.report.ReportRow;
 import com.caffeine.nabiz.repository.ProductRepository;
 import com.caffeine.nabiz.security.AppUserPrincipal;
-import com.caffeine.nabiz.service.ReportCommandStore;
+import com.caffeine.nabiz.model.dto.report.ReportDetail;
+import com.caffeine.nabiz.store.ReportCommandStore;
 import com.caffeine.nabiz.service.ReportService;
+import com.caffeine.nabiz.model.dto.report.Submission;
 import com.caffeine.nabiz.web.OrderViewService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -31,19 +36,19 @@ class AdminReportControllerTest {
     @Test
     void createReturnsAcceptedForActiveJobAndOkForCompletedReport() {
         Report pending = report(10L, ReportStatus.PENDING);
-        when(reportService.requestToday("admin")).thenReturn(new ReportService.Submission(
-                pending, ReportCommandStore.CommandDisposition.ACTIVE));
+        when(reportService.requestToday("admin")).thenReturn(new Submission(
+                pending, ReportCommandDisposition.ACTIVE));
 
-        ResponseEntity<AdminUiRestController.ReportRow> accepted = controller.createReport(principal);
+        ResponseEntity<ReportRow> accepted = controller.createReport(principal);
 
         assertThat(accepted.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(accepted.getHeaders().getLocation()).hasPath("/api/admin/reports/10");
 
         Report completed = report(11L, ReportStatus.COMPLETED);
-        when(reportService.requestToday("admin")).thenReturn(new ReportService.Submission(
-                completed, ReportCommandStore.CommandDisposition.COMPLETED));
+        when(reportService.requestToday("admin")).thenReturn(new Submission(
+                completed, ReportCommandDisposition.COMPLETED));
 
-        ResponseEntity<AdminUiRestController.ReportRow> ok = controller.createReport(principal);
+        ResponseEntity<ReportRow> ok = controller.createReport(principal);
 
         assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(ok.getHeaders().getLocation()).isNull();
@@ -55,9 +60,9 @@ class AdminReportControllerTest {
         running.setProcessedCount(340);
         running.setTotalCount(500);
         when(reportService.find(10L)).thenReturn(
-                new ReportService.ReportDetail(running, List.of(), false));
+                new ReportDetail(running, List.of(), false));
 
-        AdminUiRestController.ReportDetailResponse response = controller.report(10L);
+        ReportDetailResponse response = controller.report(10L);
 
         assertThat(response.report().status()).isEqualTo("RUNNING");
         assertThat(response.report().processedCount()).isEqualTo(340);

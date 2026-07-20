@@ -1,10 +1,10 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.PricingAdminModels.CatalogView;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.ReorderInput;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.RuleInput;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.RuleSetView;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.WorkspaceView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.CatalogView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ReorderInput;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.RuleInput;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.RuleSetView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.WorkspaceView;
 import com.caffeine.nabiz.model.RulePhase;
 import com.caffeine.nabiz.service.PricingAdminService;
 import org.springframework.http.ResponseEntity;

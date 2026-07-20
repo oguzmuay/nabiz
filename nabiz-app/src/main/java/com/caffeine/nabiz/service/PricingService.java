@@ -1,7 +1,8 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.adapter.pricing.PricingRuleSetAdapter;
 import com.caffeine.nabiz.model.RuleSetStatus;
-import com.caffeine.nabiz.model.dto.PricingCalculation;
+import com.caffeine.nabiz.model.dto.pricing.PricingCalculation;
 import com.caffeine.nabiz.pricing.PricingContext;
 import com.caffeine.nabiz.pricing.PricingEngine;
 import com.caffeine.nabiz.pricing.PricingResult;
@@ -12,10 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Runtime fiyatlandırmanın uygulama servisi. Yalnızca yayınlanmış global kural
- * setini okur; kalıcı entity'leri saf hesaplama çekirdeğinin sınırında bırakır.
- */
 @Service
 public class PricingService {
 

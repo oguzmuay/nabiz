@@ -1,10 +1,11 @@
 package com.caffeine.nabiz.service;
 
-import com.caffeine.nabiz.model.BasketQuote;
-import com.caffeine.nabiz.model.BasketQuoteAdjustment;
-import com.caffeine.nabiz.model.BasketQuoteLine;
-import com.caffeine.nabiz.model.dto.BasketQuoteDetails;
-import com.caffeine.nabiz.model.dto.BasketQuoteSnapshot;
+import com.caffeine.nabiz.cache.BasketQuoteCache;
+import com.caffeine.nabiz.model.entity.BasketQuote;
+import com.caffeine.nabiz.model.entity.BasketQuoteAdjustment;
+import com.caffeine.nabiz.model.entity.BasketQuoteLine;
+import com.caffeine.nabiz.model.dto.basket.BasketQuoteDetails;
+import com.caffeine.nabiz.model.dto.basket.BasketQuoteSnapshot;
 import com.caffeine.nabiz.pricing.AdjustmentScope;
 import com.caffeine.nabiz.repository.BasketQuoteRepository;
 import jakarta.persistence.EntityNotFoundException;

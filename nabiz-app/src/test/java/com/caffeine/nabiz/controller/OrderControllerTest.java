@@ -2,7 +2,7 @@ package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.security.SecurityConfig;
 import com.caffeine.nabiz.model.OrderStatus;
-import com.caffeine.nabiz.model.dto.OrderModels.OrderView;
+import com.caffeine.nabiz.model.dto.order.OrderModels.OrderView;
 import com.caffeine.nabiz.service.OrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

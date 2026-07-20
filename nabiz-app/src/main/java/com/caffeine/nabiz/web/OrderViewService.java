@@ -1,16 +1,13 @@
 package com.caffeine.nabiz.web;
 
 import com.caffeine.nabiz.repository.OrderRepository;
-import com.caffeine.nabiz.model.dto.OrderItemRow;
-import com.caffeine.nabiz.model.dto.OrderRow;
+import com.caffeine.nabiz.model.dto.order.OrderItemRow;
+import com.caffeine.nabiz.model.dto.order.OrderRow;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-// Admin siparis ekranini besleyen salt-okunur okuma servisi (Karar 15). Entity'leri
-// fetch join ile yukleyip DTO'ya cevirir; boylece view'e detached, tam-yuklu veri
-// gider (open-in-view: false ile uyumlu). Graded OrderService iskeletine dokunmaz.
 @Service
 public class OrderViewService {
 

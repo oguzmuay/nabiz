@@ -5,8 +5,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-// Admin rapor ekrani (Karar 15/16). /admin/** ile ADMIN'e kisitli; asenkron
-// rapor yasam dongusu ve kalemleri backend REST yuzeyinden yuklenir.
 @Controller
 @RequestMapping("/admin")
 public class AdminReportWebController {

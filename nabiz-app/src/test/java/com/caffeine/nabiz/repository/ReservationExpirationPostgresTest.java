@@ -2,18 +2,18 @@ package com.caffeine.nabiz.repository;
 
 import com.caffeine.nabiz.AbstractPostgresTest;
 
-import com.caffeine.nabiz.model.AppUser;
-import com.caffeine.nabiz.model.BaseEntity;
-import com.caffeine.nabiz.model.Basket;
-import com.caffeine.nabiz.model.BasketItem;
+import com.caffeine.nabiz.model.entity.AppUser;
+import com.caffeine.nabiz.model.entity.BaseEntity;
+import com.caffeine.nabiz.model.entity.Basket;
+import com.caffeine.nabiz.model.entity.BasketItem;
 import com.caffeine.nabiz.model.BasketItemStatus;
-import com.caffeine.nabiz.model.Campaign;
+import com.caffeine.nabiz.model.entity.Campaign;
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.Order;
+import com.caffeine.nabiz.model.entity.Order;
 import com.caffeine.nabiz.model.OrderStatus;
-import com.caffeine.nabiz.model.Product;
+import com.caffeine.nabiz.model.entity.Product;
 import com.caffeine.nabiz.model.ProductCategory;
-import com.caffeine.nabiz.model.Report;
+import com.caffeine.nabiz.model.entity.Report;
 import com.caffeine.nabiz.model.ReportStatus;
 import com.caffeine.nabiz.model.Role;
 import jakarta.persistence.Column;

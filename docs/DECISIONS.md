@@ -467,6 +467,41 @@ dayanır.
 
 ---
 
+## Karar 6a — F3 sipariş listeleme: düz DTO projeksiyonu + uygulama katmanında gruplama
+
+**Seçtiğim:** `GET /orders?customerId=` için sipariş, kalem, ürün ve kampanya
+alanlarını tek JPQL sorgusunda düz bir interface projeksiyonuna alıyorum. Satırları
+`OrderService`, sorgunun deterministik sırasını koruyarak sipariş bazında iç içe
+response DTO'larına grupluyor. Persistence entity'leri REST interface'ine çıkmıyor.
+
+**Elediğim alternatifler:** Collection `JOIN FETCH` entity ağacını tek sorguda
+yükleyebilirdi, fakat entity tekrarlarını, persistence durumunu ve lazy ilişki
+bilgisini okuma interface'ine taşırdı. `@EntityGraph` aynı geniş entity ağacını
+daha örtük kurar. `@BatchSize` ise sorgu sayısını azaltır ama sipariş sayısından
+tam bağımsız tek-statement garantisi vermez.
+
+**Kabul ettiğim trade-off:** Düz satırlar uygulamada gruplanır ve aynı sipariş
+alanları her kalem satırında JDBC üzerinden tekrar taşınır. Buna karşılık sorgu
+sayısı sabittir, response alanları açıkça seçilir ve geçmiş kampanya adı/fiyatı
+`OrderItem` snapshot'ından okunur.
+
+**Kanıt:** `OrderListingQueryCountPostgresTest`, N ve 2N sipariş için Hibernate
+`prepareStatementCount` değerini ayrı ayrı **1** olarak assert eder. Opsiyonel
+`OrderListingSeedPerformancePostgresTest`, 500 ürün / 5.000 kullanıcı / 50.000
+siparişlik seed üzerinde 20 ısınma sonrası 200 örnek ölçer. 20 Temmuz 2026 yerel
+Testcontainers/PostgreSQL 16 koşusunda servis modülü p95 sonucu **25.865 ms** oldu
+(`<200 ms`). Çalıştırma:
+
+```bash
+./mvnw -pl nabiz-app -am test -Dapi.version=1.44 -Dnabiz.performance=true \
+  -Dtest=OrderListingSeedPerformancePostgresTest -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+Çalışan Compose endpoint'inin HTTP + security + JSON maliyetini ayrıca ölçmek için
+`scripts/benchmark-orders.sh` aynı 20/200 ve nearest-rank p95 yöntemini kullanır.
+
+---
+
 ## Karar 7 — F4 vitrin cache'i: dağıtık cache (Redis), local cache değil
 
 `GET /campaigns/active` çok sık okunur, verisi nadiren değişir; ancak stok
@@ -620,6 +655,16 @@ bağımsız bir DB release süreci yok. Projedeki diğer sorgular da uygulama i�
 tutuluyor. Bu nedenle tek biçimliliği ve kodla birlikte versiyonlanabilirliği
 korumak için sorguyu `BasketItemRepository` içinde `nativeQuery = true` olarak
 tutuyorum; runtime akışı bir stored procedure çağırmıyor.
+
+**Migration evrimi (procedure → native):** İlk uygulamada bu çok adımlı iş gerçekten
+bir procedure olarak yazılmıştı; `expire_idle_basket_items` V10'da kurulup V16'da
+`CREATE OR REPLACE` ile güncellenmişti. Native query'ye geçtikten sonra procedure
+hiçbir yerden çağrılmayan **ölü bir DB nesnesi** olarak kaldı. Bu kalıntıyı
+**V20'de `DROP PROCEDURE` ile düşürüyorum**: kanon tek yol native query; `ddl-auto:
+validate` altında ve ileride bakım açısından şemada çağrılmayan bir rutin bırakmıyorum.
+Eşzamanlılık testi de (`ReservationExpirationPostgresTest.concurrentExpiryRestoresAReservationOnlyOnce`)
+artık procedure'ü değil bu native query'yi iki worker'la yarıştırıyor; doğruluğun
+`FOR UPDATE SKIP LOCKED` + `ACTIVE` guard'ına yaslandığını gösteren kanıt buradadır.
 
 Scheduler bir çalışmada en fazla **10 × 500** satır işler. Her 500'lük batch
 bağımsız transaction'dır; böylece iş birikimini tek seferde eritebilirken kilit

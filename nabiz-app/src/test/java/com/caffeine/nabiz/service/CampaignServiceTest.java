@@ -1,12 +1,13 @@
 package com.caffeine.nabiz.service;
 
-import com.caffeine.nabiz.model.Campaign;
+import com.caffeine.nabiz.cache.CampaignCatalogCache;
+import com.caffeine.nabiz.model.entity.Campaign;
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.Product;
-import com.caffeine.nabiz.model.Stock;
-import com.caffeine.nabiz.model.dto.CampaignDto;
-import com.caffeine.nabiz.model.dto.request.CreateCampaignRequest;
-import com.caffeine.nabiz.model.dto.request.UpdateCampaignRequest;
+import com.caffeine.nabiz.model.entity.Product;
+import com.caffeine.nabiz.model.entity.Stock;
+import com.caffeine.nabiz.model.dto.campaign.CampaignDto;
+import com.caffeine.nabiz.model.dto.campaign.CreateCampaignRequest;
+import com.caffeine.nabiz.model.dto.campaign.UpdateCampaignRequest;
 import com.caffeine.nabiz.repository.CampaignRepository;
 import com.caffeine.nabiz.repository.ProductRepository;
 import com.caffeine.nabiz.repository.StockRepository;

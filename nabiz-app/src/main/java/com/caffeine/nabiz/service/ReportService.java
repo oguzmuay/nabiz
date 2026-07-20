@@ -1,8 +1,12 @@
 package com.caffeine.nabiz.service;
 
-import com.caffeine.nabiz.model.Report;
-import com.caffeine.nabiz.model.ReportItem;
+import com.caffeine.nabiz.model.entity.Report;
+import com.caffeine.nabiz.model.entity.ReportItem;
 import com.caffeine.nabiz.model.ReportStatus;
+import com.caffeine.nabiz.model.dto.report.CommandResult;
+import com.caffeine.nabiz.model.dto.report.ReportDetail;
+import com.caffeine.nabiz.model.dto.report.Submission;
+import com.caffeine.nabiz.store.ReportCommandStore;
 import com.caffeine.nabiz.repository.ReportItemRepository;
 import com.caffeine.nabiz.repository.ReportRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -49,18 +53,9 @@ public class ReportService {
         return new ReportDetail(report, items, commandStore.isRegenerable(id));
     }
 
-    private Submission loadSubmission(ReportCommandStore.CommandResult commandResult) {
+    private Submission loadSubmission(CommandResult commandResult) {
         Report report = reportRepository.findById(commandResult.reportId())
                 .orElseThrow(() -> new IllegalStateException("Oluşturulan rapor okunamadı"));
         return new Submission(report, commandResult.disposition());
-    }
-
-    public record Submission(Report report, ReportCommandStore.CommandDisposition disposition) {
-        public boolean accepted() {
-            return disposition != ReportCommandStore.CommandDisposition.COMPLETED;
-        }
-    }
-
-    public record ReportDetail(Report report, List<ReportItem> items, boolean regenerable) {
     }
 }

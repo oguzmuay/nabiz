@@ -1,7 +1,7 @@
 package com.caffeine.nabiz.controller;
 
-import com.caffeine.nabiz.model.dto.response.MessageResponse;
-import com.caffeine.nabiz.model.dto.BasketQuoteDetails;
+import com.caffeine.nabiz.model.dto.common.MessageResponse;
+import com.caffeine.nabiz.model.dto.basket.BasketQuoteDetails;
 import com.caffeine.nabiz.service.BasketQuoteService;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.service.BasketService;
@@ -11,8 +11,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
-// Iskelet: request/response gövdesi henuz baglanmadi. Sepet akisinin (Karar 14)
-// HTTP yuzeyi; imzalar sonraki adimda DTO + F1 govdesiyle dolacak.
 @RestController
 @RequestMapping("/basket")
 public class BasketController {
@@ -25,8 +23,6 @@ public class BasketController {
         this.basketQuoteService = basketQuoteService;
     }
 
-    // Secilen kampanyadan 1 adet rezerve eder: kampanya kovasindan atomik stok
-    // duser (F1/Karar 6), sepete ACTIVE bir BasketItem ekler. Snapshot YOK (Karar 14).
     @PostMapping("/reserve")
     public MessageResponse reserve(@AuthenticationPrincipal AppUserPrincipal principal,
                                    @RequestParam(value = "userId", required = false) Long requestedUserId,
@@ -35,8 +31,6 @@ public class BasketController {
         return new MessageResponse("Basket item reserved successfully");
     }
 
-    // Kullanicinin sepetindeki ACTIVE kalemleri tek bir Order'a cevirir; her kalem
-    // OrderItem'a donusur ve fiyat tam bu anda snapshot'lanir (Karar 14). Tek transaction.
     @PostMapping("/pay")
     public MessageResponse pay(
             @AuthenticationPrincipal AppUserPrincipal principal,
@@ -45,7 +39,6 @@ public class BasketController {
         return new MessageResponse("Basket payment completed successfully");
     }
 
-    // Sepet: kullanicinin guncel fiyatlandirilmis quote'unu dondurur; quote yoksa 204.
     @GetMapping
     public ResponseEntity<BasketQuoteDetails> getBasket(
             @AuthenticationPrincipal AppUserPrincipal principal,

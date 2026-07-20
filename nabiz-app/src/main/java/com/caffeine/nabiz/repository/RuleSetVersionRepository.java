@@ -1,7 +1,7 @@
 package com.caffeine.nabiz.repository;
 
 import com.caffeine.nabiz.model.RuleSetStatus;
-import com.caffeine.nabiz.model.RuleSetVersion;
+import com.caffeine.nabiz.model.entity.RuleSetVersion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;

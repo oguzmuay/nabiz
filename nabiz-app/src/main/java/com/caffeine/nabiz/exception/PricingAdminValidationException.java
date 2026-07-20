@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.exception;
 
-import com.caffeine.nabiz.model.dto.PricingAdminModels;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels;
 
 import java.util.List;
 

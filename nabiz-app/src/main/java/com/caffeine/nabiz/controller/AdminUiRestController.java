@@ -1,12 +1,16 @@
 package com.caffeine.nabiz.controller;
 
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.Report;
-import com.caffeine.nabiz.model.ReportItem;
-import com.caffeine.nabiz.model.dto.OrderRow;
+import com.caffeine.nabiz.model.dto.campaign.CampaignOptionsResponse;
+import com.caffeine.nabiz.model.dto.campaign.CampaignTypeOption;
+import com.caffeine.nabiz.model.dto.order.OrderRow;
+import com.caffeine.nabiz.model.dto.product.ProductOption;
+import com.caffeine.nabiz.model.dto.report.ReportDetailResponse;
+import com.caffeine.nabiz.model.dto.report.ReportRow;
 import com.caffeine.nabiz.repository.ProductRepository;
 import com.caffeine.nabiz.security.AppUserPrincipal;
 import com.caffeine.nabiz.service.ReportService;
+import com.caffeine.nabiz.model.dto.report.Submission;
 import com.caffeine.nabiz.web.OrderViewService;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -16,18 +20,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
 import java.net.URI;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
-// Admin HTML kabuklarinin ihtiyac duydugu salt JSON yuzeyi. Graded /orders ve
-// /admin/reports sozlesmelerini degistirmeden demo ekranlarini REST'e baglar.
 @RestController
 @RequestMapping("/api/admin")
 public class AdminUiRestController {
@@ -68,7 +66,7 @@ public class AdminUiRestController {
 
     @PostMapping("/reports")
     public ResponseEntity<ReportRow> createReport(@AuthenticationPrincipal AppUserPrincipal principal) {
-        ReportService.Submission submission = reportService.requestToday(principal.getUsername());
+        Submission submission = reportService.requestToday(principal.getUsername());
         return submissionResponse(submission);
     }
 
@@ -84,7 +82,7 @@ public class AdminUiRestController {
         return ReportDetailResponse.from(reportService.find(id));
     }
 
-    private ResponseEntity<ReportRow> submissionResponse(ReportService.Submission submission) {
+    private ResponseEntity<ReportRow> submissionResponse(Submission submission) {
         ReportRow body = ReportRow.from(submission.report());
         ResponseEntity.BodyBuilder response = ResponseEntity
                 .status(submission.accepted() ? HttpStatus.ACCEPTED : HttpStatus.OK);
@@ -100,67 +98,5 @@ public class AdminUiRestController {
             case FIXED_DISCOUNT -> "Sabit tutar indirimi";
             case FIXED_PRICE -> "Sabit fiyat";
         };
-    }
-
-    public record CampaignOptionsResponse(
-            List<ProductOption> products,
-            List<CampaignTypeOption> campaignTypes) {
-    }
-
-    public record ProductOption(Long id, String code, String name, BigDecimal basePrice) {
-    }
-
-    public record CampaignTypeOption(CampaignType value, String label) {
-    }
-
-    public record ReportRow(
-            Long id,
-            LocalDate reportDate,
-            int version,
-            String status,
-            int processedCount,
-            int totalCount,
-            boolean superseded,
-            Instant createdAt,
-            Instant completedAt,
-            String createdBy,
-            String failureReason) {
-
-        private static ReportRow from(Report report) {
-            return new ReportRow(
-                    report.getId(), report.getReportDate(), report.getVersion(), report.getStatus().name(),
-                    report.getProcessedCount(), report.getTotalCount(), report.isSuperseded(),
-                    report.getCreatedAt(), report.getCompletedAt(), report.getCreatedBy(),
-                    report.getFailureReason());
-        }
-    }
-
-    public record ReportDetailResponse(ReportRow report, boolean regenerable, List<ReportItemRow> items) {
-        private static ReportDetailResponse from(ReportService.ReportDetail detail) {
-            return new ReportDetailResponse(
-                    ReportRow.from(detail.report()),
-                    detail.regenerable(),
-                    detail.items().stream().map(ReportItemRow::from).toList());
-        }
-    }
-
-    public record ReportItemRow(
-            Long productId,
-            String productCode,
-            String productName,
-            String status,
-            long soldQuantity,
-            BigDecimal grossRevenue,
-            BigDecimal totalCost,
-            BigDecimal margin,
-            String errorCode,
-            String errorMessage) {
-
-        private static ReportItemRow from(ReportItem item) {
-            return new ReportItemRow(
-                    item.getProductId(), item.getProductCode(), item.getProductName(),
-                    item.getStatus().name(), item.getSoldQuantity(), item.getGrossRevenue(),
-                    item.getTotalCost(), item.getMargin(), item.getErrorCode(), item.getErrorMessage());
-        }
     }
 }

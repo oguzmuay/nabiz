@@ -1,5 +1,6 @@
 package com.caffeine.nabiz.service;
 
+import com.caffeine.nabiz.adapter.pricing.PricingRuleSetAdapter;
 import com.caffeine.nabiz.AbstractPostgresTest;
 
 import com.caffeine.nabiz.exception.PricingAdminConflictException;
@@ -11,11 +12,11 @@ import com.caffeine.nabiz.pricing.PricingContext;
 import com.caffeine.nabiz.pricing.PricingLine;
 import com.caffeine.nabiz.pricing.PricingResult;
 import com.caffeine.nabiz.service.PricingService;
-import com.caffeine.nabiz.model.dto.PricingAdminModels;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.ConditionInput;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.ReorderInput;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.RuleInput;
-import com.caffeine.nabiz.model.dto.PricingAdminModels.RuleSetView;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ConditionInput;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ReorderInput;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.RuleInput;
+import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.RuleSetView;
 import com.caffeine.nabiz.model.RuleEffectType;
 import com.caffeine.nabiz.model.RulePhase;
 import com.caffeine.nabiz.model.RuleSetStatus;
