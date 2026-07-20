@@ -30,7 +30,7 @@ class CampaignRepositoryPostgresTest extends AbstractPostgresTest {
     private TestEntityManager entityManager;
 
     @Test
-    void findDtoByIdProjectsCampaignProductAndStockFromNativeQuery() {
+    void findDtoByIdProjectsCampaignProductAndStock() {
         Product product = new Product();
         product.setCode("HEADPHONE-1");
         product.setName("Kulaklık");

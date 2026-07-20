@@ -1,9 +1,7 @@
 package com.caffeine.nabiz.model.dto.campaign;
 
 import com.caffeine.nabiz.model.CampaignType;
-import com.caffeine.nabiz.model.entity.Product;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
