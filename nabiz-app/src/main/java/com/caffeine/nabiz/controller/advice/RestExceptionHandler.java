@@ -1,15 +1,15 @@
 package com.caffeine.nabiz.controller.advice;
 
-import com.caffeine.nabiz.controller.AdminUiRestController;
+import com.caffeine.nabiz.controller.AdminReportController;
 import com.caffeine.nabiz.controller.BasketController;
 import com.caffeine.nabiz.controller.CampaignController;
+import com.caffeine.nabiz.controller.PricingAdminController;
 import com.caffeine.nabiz.exception.CampaignNotActiveException;
 import com.caffeine.nabiz.exception.InsufficientStockException;
 import com.caffeine.nabiz.exception.ReportConflictException;
 import com.caffeine.nabiz.model.dto.common.ApiError;
 import com.caffeine.nabiz.model.dto.pricing.PricingValidationError;
 import com.caffeine.nabiz.exception.PricingAdminConflictException;
-import com.caffeine.nabiz.controller.PricingAdminController;
 import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ValidationIssue;
 import com.caffeine.nabiz.exception.PricingAdminValidationException;
 import jakarta.persistence.EntityNotFoundException;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.List;
 
 @RestControllerAdvice(assignableTypes = {
-        BasketController.class, CampaignController.class, AdminUiRestController.class,
+        BasketController.class, CampaignController.class, AdminReportController.class,
         PricingAdminController.class
 })
 public class RestExceptionHandler {

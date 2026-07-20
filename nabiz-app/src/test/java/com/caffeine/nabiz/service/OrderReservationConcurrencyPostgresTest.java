@@ -1,11 +1,10 @@
 package com.caffeine.nabiz.service;
 
-import com.caffeine.nabiz.cache.BasketQuoteCache;
 import com.caffeine.nabiz.AbstractPostgresTest;
 import com.caffeine.nabiz.exception.InsufficientStockException;
 import com.caffeine.nabiz.model.dto.pricing.PricingCalculation;
-import com.caffeine.nabiz.pricing.PricingContext;
-import com.caffeine.nabiz.pricing.PricingEngine;
+import com.caffeine.nabiz.pricing.engine.PricingEngine;
+import com.caffeine.nabiz.pricing.model.PricingContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,9 +59,6 @@ class OrderReservationConcurrencyPostgresTest extends AbstractPostgresTest {
 
     @MockitoBean
     private PricingService pricingService;
-
-    @MockitoBean
-    private BasketQuoteCache basketQuoteCache;
 
     @Autowired
     private DataSource dataSource;

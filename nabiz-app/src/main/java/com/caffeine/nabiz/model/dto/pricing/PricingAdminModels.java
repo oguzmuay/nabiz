@@ -2,7 +2,7 @@ package com.caffeine.nabiz.model.dto.pricing;
 
 import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.Segment;
-import com.caffeine.nabiz.pricing.ConditionDimension;
+import com.caffeine.nabiz.pricing.rule.ConditionDimension;
 import com.caffeine.nabiz.model.RuleEffectType;
 import com.caffeine.nabiz.model.RulePhase;
 import com.caffeine.nabiz.model.RuleSetStatus;

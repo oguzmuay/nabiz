@@ -1,0 +1,128 @@
+name: nabiz
+
+x-app-environment: &app-environment
+  DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-nabiz}
+  DB_USERNAME: ${POSTGRES_USER:-nabiz}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:-nabiz}
+  NATS_URL: nats://nats:4222
+  NATS_SUBJECT: ${NATS_SUBJECT:-orders.created}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nabiz}
+      POSTGRES_USER: ${POSTGRES_USER:-nabiz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nabiz}
+      TZ: Europe/Istanbul
+      PGTZ: Europe/Istanbul
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nabiz} -d ${POSTGRES_DB:-nabiz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "${NATS_PORT:-4222}:4222"
+      - "${NATS_MONITOR_PORT:-8222}:8222"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  nabiz-app:
+    build:
+      context: .
+      dockerfile: nabiz-app/Dockerfile
+    image: nabiz/nabiz-app:${TAG:-dev}
+    environment:
+      <<: *app-environment
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
+      # Compose'ta kanonik veri kaynagi nabiz-seeder'dir; iki initializer yarismasin.
+      NABIZ_DEMO_DATA_ENABLED: "false"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  nabiz-nats-consumer:
+    build:
+      context: .
+      dockerfile: nabiz-nats-consumer/Dockerfile
+    image: nabiz/nabiz-nats-consumer:${TAG:-dev}
+    environment:
+      <<: *app-environment
+      NATS_QUEUE_GROUP: ${NATS_QUEUE_GROUP:-nabiz-order-consumers}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    networks:
+      - nabiz-net
+    restart: unless-stopped
+
+  nabiz-seeder:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-nabiz}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-nabiz}
+      PGDATABASE: ${POSTGRES_DB:-nabiz}
+    volumes:
+      - ./deploy/seed:/seed:ro
+    entrypoint: ["/bin/sh", "/seed/seed-entrypoint.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nabiz-app:
+        condition: service_started
+    networks:
+      - nabiz-net
+    restart: "no"
+
+networks:
+  nabiz-net:
+    driver: bridge
+
+volumes:
+  postgres-data:

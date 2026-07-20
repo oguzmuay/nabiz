@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.model.dto.basket;
 
-import com.caffeine.nabiz.pricing.AdjustmentScope;
+import com.caffeine.nabiz.pricing.result.AdjustmentScope;
 
 import java.math.BigDecimal;
 import java.util.List;

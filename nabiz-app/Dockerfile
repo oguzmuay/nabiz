@@ -2,7 +2,7 @@
 #
 # Build context = repo koku (multi-module: parent pom gerekli).
 #   docker build -f nabiz-app/Dockerfile .
-# deploy/docker-compose.yml bunu zaten boyle cagiriyor.
+# Kok docker-compose.yml bu Dockerfile'i repo-koku context'iyle cagirir.
 
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /build

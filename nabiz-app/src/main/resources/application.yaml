@@ -3,7 +3,7 @@ spring:
     name: nabiz-app
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/nabiz_db}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nabiz_dbb}
     username: ${DB_USERNAME:nabiz}
     password: ${DB_PASSWORD:nabiz}
     hikari:

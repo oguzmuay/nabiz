@@ -2,7 +2,7 @@ package com.caffeine.nabiz.model.entity;
 
 import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.Segment;
-import com.caffeine.nabiz.pricing.ConditionDimension;
+import com.caffeine.nabiz.pricing.rule.ConditionDimension;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

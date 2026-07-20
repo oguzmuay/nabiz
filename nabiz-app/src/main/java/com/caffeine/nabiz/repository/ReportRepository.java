@@ -30,7 +30,7 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             """, nativeQuery = true)
     Optional<Long> findCurrentCompletedTodayId();
 
-    @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
+    @Query(value = "SELECT clock_timestamp()", nativeQuery = true)
     Instant currentDatabaseTimestamp();
 
     @Query(value = "SELECT nextval(pg_get_serial_sequence('report', 'id'))", nativeQuery = true)
@@ -105,7 +105,7 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             UPDATE report
             SET total_count = :totalCount,
                 processed_count = (SELECT COUNT(*)::INTEGER FROM report_item WHERE report_id = report.id),
-                heartbeat_at = CURRENT_TIMESTAMP
+                heartbeat_at = clock_timestamp()
             WHERE id = :reportId AND status = 'RUNNING' AND run_token = :runToken
             """, nativeQuery = true)
     int initializeTotal(@Param("reportId") long reportId,
@@ -116,7 +116,7 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     @Query(value = """
             UPDATE report
             SET processed_count = (SELECT COUNT(*)::INTEGER FROM report_item WHERE report_id = report.id),
-                heartbeat_at = CURRENT_TIMESTAMP
+                heartbeat_at = clock_timestamp()
             WHERE id = :reportId AND status = 'RUNNING' AND run_token = :runToken
             """, nativeQuery = true)
     int refreshProgress(@Param("reportId") long reportId,
@@ -125,8 +125,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     @Modifying
     @Query(value = """
             UPDATE report
-            SET status = 'COMPLETED', completed_at = CURRENT_TIMESTAMP,
-                heartbeat_at = CURRENT_TIMESTAMP, run_token = NULL
+            SET status = 'COMPLETED', completed_at = clock_timestamp(),
+                heartbeat_at = clock_timestamp(), run_token = NULL
             WHERE id = :reportId AND status = 'RUNNING' AND run_token = :runToken
               AND processed_count = total_count
             """, nativeQuery = true)
@@ -146,8 +146,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     @Modifying
     @Query(value = """
             UPDATE report
-            SET status = 'FAILED', completed_at = CURRENT_TIMESTAMP,
-                heartbeat_at = CURRENT_TIMESTAMP, run_token = NULL, failure_reason = :failureReason
+            SET status = 'FAILED', completed_at = clock_timestamp(),
+                heartbeat_at = clock_timestamp(), run_token = NULL, failure_reason = :failureReason
             WHERE id = :reportId AND status = 'RUNNING' AND run_token = :runToken
             """, nativeQuery = true)
     int failIfOwned(@Param("reportId") long reportId,

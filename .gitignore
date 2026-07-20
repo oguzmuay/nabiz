@@ -1,5 +1,9 @@
 HELP.md
 target/
+/test-results.md
+/api-scenario-results.md
+/api-scenario-results-f7.md
+/test-results/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

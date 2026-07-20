@@ -5,6 +5,7 @@ import com.caffeine.nabiz.model.entity.*;
 import com.caffeine.nabiz.repository.*;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import java.util.List;
 //  2) Idempotent: yalnizca ilgili tablo bossa yazar. Gercek seed script'i (F3)
 //     domain'i doldurmussa demo urunleri tekrar eklemez.
 @Component
+@ConditionalOnProperty(prefix = "nabiz.demo-data", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DataInitializer implements ApplicationRunner {
 
     private static final String DEMO_USERNAME = "user";

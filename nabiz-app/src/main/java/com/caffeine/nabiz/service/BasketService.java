@@ -14,10 +14,11 @@ import com.caffeine.nabiz.model.entity.OrderAdjustment;
 import com.caffeine.nabiz.model.entity.OrderItem;
 import com.caffeine.nabiz.model.OrderStatus;
 import com.caffeine.nabiz.model.entity.Outbox;
-import com.caffeine.nabiz.pricing.PricingContext;
+import com.caffeine.nabiz.pricing.model.PricingContext;
 import com.caffeine.nabiz.model.event.order.OrderCreatedEvent;
 import com.caffeine.nabiz.model.dto.pricing.PricingCalculation;
-import com.caffeine.nabiz.pricing.PricingLine;
+import com.caffeine.nabiz.pricing.model.PricingLine;
+import com.caffeine.nabiz.pricing.result.AdjustmentScope;
 import com.caffeine.nabiz.repository.BasketItemRepository;
 import com.caffeine.nabiz.repository.BasketQuoteRepository;
 import com.caffeine.nabiz.repository.BasketRepository;
@@ -211,7 +212,7 @@ public class BasketService {
             basketItem.setStatus(BasketItemStatus.CONVERTED);
         });
         quote.getAdjustments().stream()
-                .filter(adjustment -> adjustment.getScope() == com.caffeine.nabiz.pricing.AdjustmentScope.BASKET)
+                .filter(adjustment -> adjustment.getScope() == AdjustmentScope.BASKET)
                 .forEach(adjustment -> order.getAdjustments().add(new OrderAdjustment(
                         order,
                         order.getAdjustments().size(),

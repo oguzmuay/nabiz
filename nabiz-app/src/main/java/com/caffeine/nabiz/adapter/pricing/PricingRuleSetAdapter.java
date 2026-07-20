@@ -3,9 +3,9 @@ package com.caffeine.nabiz.adapter.pricing;
 import com.caffeine.nabiz.model.entity.RuleCondition;
 import com.caffeine.nabiz.model.entity.RuleDefinition;
 import com.caffeine.nabiz.model.entity.RuleSetVersion;
-import com.caffeine.nabiz.pricing.PricingConditionSpec;
-import com.caffeine.nabiz.pricing.PricingEffectType;
-import com.caffeine.nabiz.pricing.PricingRuleSpec;
+import com.caffeine.nabiz.pricing.rule.PricingConditionSpec;
+import com.caffeine.nabiz.pricing.rule.PricingEffectType;
+import com.caffeine.nabiz.pricing.rule.PricingRuleSpec;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;

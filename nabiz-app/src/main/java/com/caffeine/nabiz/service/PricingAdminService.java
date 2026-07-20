@@ -4,7 +4,7 @@ import com.caffeine.nabiz.exception.PricingAdminConflictException;
 import com.caffeine.nabiz.exception.PricingAdminValidationException;
 import com.caffeine.nabiz.model.ProductCategory;
 import com.caffeine.nabiz.model.Segment;
-import com.caffeine.nabiz.pricing.ConditionDimension;
+import com.caffeine.nabiz.pricing.rule.ConditionDimension;
 import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.CatalogView;
 import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ConditionInput;
 import com.caffeine.nabiz.model.dto.pricing.PricingAdminModels.ConditionView;
@@ -156,6 +156,12 @@ public class PricingAdminService {
         definition.changeName(input.name());
         definition.changeEffect(input.effectType(), input.effectValue());
         new ArrayList<>(definition.getConditions()).forEach(definition::removeCondition);
+
+        // Hibernate executes collection inserts before orphan deletes in the same flush.
+        // Persist the removals first so an unchanged condition value does not collide
+        // with the rule's partial unique indexes when its replacement is inserted.
+        ruleSetRepository.flush();
+
         input.conditions().stream().map(this::toCondition).forEach(definition::addCondition);
         definition.moveTo(phaseOf(input.conditions()), definition.getSortOrder());
         normalizeOrders(draft);

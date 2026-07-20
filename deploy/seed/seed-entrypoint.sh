@@ -2,13 +2,12 @@
 # Nabiz seeder — tek atimlik. Sema Flyway'in (nabiz-app baslarken migrate eder),
 # bu container onu OLUSTURMAZ, hazir olmasini BEKLER, sonra bir kez seed'ler.
 #
-# Neden depends_on yok: postgres ayri compose projesinde (infrastructure);
-# cross-project depends_on kurulamaz. O yuzden dogruluk bir bekleme dongusune
-# yaslanir — hem postgres'in ayaga kalkmasini hem Flyway'in bitmesini tolere eder.
+# Compose PostgreSQL healthcheck'ini bekler. Bu dongu ayrica nabiz-app'in tek
+# Flyway baseline migration'ini bitirmesini bekler.
 set -eu
 
-echo "[seed] sema bekleniyor (Flyway V1..V5)..."
-# app_user en son versiyonlu migration (V5); varsa V1..V5 bitmis demektir.
+echo "[seed] sema bekleniyor (Flyway V1 baseline)..."
+# Bu iki tablo varsa tek baseline migration tamamlanmistir.
 # "order" reserved kelime, tirnaklanmak zorunda.
 until [ "$(psql -tAc "SELECT to_regclass('public.app_user') IS NOT NULL AND to_regclass('public.\"order\"') IS NOT NULL" 2>/dev/null)" = "t" ]; do
   sleep 2

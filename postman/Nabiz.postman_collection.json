@@ -1,0 +1,820 @@
+{
+  "info": {
+    "_postman_id": "9a4c195f-ccf0-4e25-9111-602570ef40cc",
+    "name": "Nabiz API",
+    "description": "Nabiz Spring Boot uygulamasındaki REST controller'larından üretilmiştir. Varsayılan adres http://localhost:8080'dir ve kimlik doğrulaması gerekmez. Collection Runner sırası; aktif kampanyadan stok ayırıp ödeme yapar, günlük rapor oluşturur ve fiyatlandırma kural seti yaşam döngüsünü çalıştırır. Bu nedenle veri yazan istekleri paylaşılan ortamlarda dikkatli kullanın. Fiyatlandırma akışı başlamadan önce açık bir DRAFT kural seti bulunmamalıdır.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "100001",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "100001",
+      "type": "string"
+    },
+    {
+      "key": "campaignId",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "reportId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ruleSetId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ruleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rulePhase",
+      "value": "LINE",
+      "type": "string"
+    },
+    {
+      "key": "phaseRuleIds",
+      "value": "[]",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Campaigns",
+      "item": [
+        {
+          "name": "List active campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "active"
+              ]
+            },
+            "description": "Aktif kampanya vitrinini döndürür. İlk aktif ve stoklu kampanyanın kimliği campaignId değişkenine kaydedilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"campaigns is an array\", () => pm.expect(body.campaigns).to.be.an(\"array\"));",
+                  "const campaign = body.campaigns.find(item => item.active === true && item.remainingStock > 0);",
+                  "if (campaign) pm.collectionVariables.set(\"campaignId\", String(campaign.id));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Basket",
+      "item": [
+        {
+          "name": "Get basket",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/basket?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "basket"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Kullanıcının güncel sepet fiyatlandırmasını döndürür; sepet yoksa 204 dönebilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 or 204\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserve campaign item",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/basket/reserve?userId={{userId}}&campaignId={{campaignId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "basket",
+                "reserve"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                },
+                {
+                  "key": "campaignId",
+                  "value": "{{campaignId}}"
+                }
+              ]
+            },
+            "description": "Seçilen kampanyadan kullanıcı için bir adet stok ayırır."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"message exists\", () => pm.expect(pm.response.json().message).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay basket",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/basket/pay?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "basket",
+                "pay"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Aktif sepet kalemlerini ödenmiş siparişe dönüştürür."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List customer orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?customerId={{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "customerId",
+                  "value": "{{customerId}}"
+                }
+              ]
+            },
+            "description": "Müşterinin siparişlerini kalem, ürün ve kampanya bilgileriyle listeler."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is an array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Create today's report",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports"
+              ]
+            },
+            "description": "Bugünün asenkron raporunu başlatır veya mevcut raporu döndürür. reportId otomatik kaydedilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 or 202\", () => pm.expect(pm.response.code).to.be.oneOf([200, 202]));",
+                  "const body = pm.response.json();",
+                  "if (body.id !== undefined) pm.collectionVariables.set(\"reportId\", String(body.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": "Raporun durumunu ve oluşan ürün kalemlerini döndürür. Asenkron iş sürüyorsa tekrar çağrılabilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"report exists\", () => pm.expect(pm.response.json().report).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pricing Admin",
+      "description": "Bu klasör sıralı çalıştırıldığında geçerli bir no-op kural seti yayınlar, ardından iptal endpoint'ini göstermek için ikinci bir taslak oluşturup siler. Başlamadan önce açık bir DRAFT bulunmamalıdır.",
+      "item": [
+        {
+          "name": "Get pricing catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/catalog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "catalog"
+              ]
+            },
+            "description": "Koşul, etki, segment, kategori, kampanya ve ürün seçeneklerini döndürür. İlk ürün kimliği productId değişkenine kaydedilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"products is not empty\", () => pm.expect(body.products).to.be.an(\"array\").that.is.not.empty);",
+                  "if (body.products.length) pm.collectionVariables.set(\"productId\", String(body.products[0].value));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get rule-set workspace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets"
+              ]
+            },
+            "description": "Aktif kural seti özetini ve varsa açık taslağı döndürür."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"workspace shape is valid\", () => { pm.expect(body).to.have.property(\"active\"); pm.expect(body).to.have.property(\"draft\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create publishable draft",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/drafts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "drafts"
+              ]
+            },
+            "description": "Aktif setten kopyalanan veya boş yeni bir DRAFT oluşturur ve ruleSetId değişkenine kaydeder."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"ruleSetId\", String(body.id));",
+                  "pm.test(\"status is DRAFT\", () => pm.expect(body.status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get rule set by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}"
+              ]
+            },
+            "description": "Kural setini kuralları ve validasyon sonucu ile birlikte döndürür."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add persistent no-op rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman persistent no-op\",\n  \"effectType\": \"PERCENTAGE_DISCOUNT\",\n  \"effectValue\": 0,\n  \"conditions\": [\n    {\n      \"dimension\": \"PRODUCT\",\n      \"segment\": null,\n      \"category\": null,\n      \"campaignId\": null,\n      \"productId\": {{productId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}",
+                "rules"
+              ]
+            },
+            "description": "Setin boş olması halinde de yayınlanabilmesini sağlayan yüzde sıfır etkili geçerli bir ürün kuralı ekler."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add disposable rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman disposable no-op\",\n  \"effectType\": \"PERCENTAGE_DISCOUNT\",\n  \"effectValue\": 0,\n  \"conditions\": [\n    {\n      \"dimension\": \"PRODUCT\",\n      \"segment\": null,\n      \"category\": null,\n      \"campaignId\": null,\n      \"productId\": {{productId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}",
+                "rules"
+              ]
+            },
+            "description": "Güncelleme, sıralama ve silme endpoint'lerini çalıştırmak için geçici bir kural ekler; ruleId otomatik kaydedilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "const rule = [...body.rules].reverse().find(item => item.name === \"Postman disposable no-op\");",
+                  "if (rule) pm.collectionVariables.set(\"ruleId\", String(rule.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update rule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman updated no-op\",\n  \"effectType\": \"PERCENTAGE_DISCOUNT\",\n  \"effectValue\": 0,\n  \"conditions\": [\n    {\n      \"dimension\": \"PRODUCT\",\n      \"segment\": null,\n      \"category\": null,\n      \"campaignId\": null,\n      \"productId\": {{productId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}/rules/{{ruleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}",
+                "rules",
+                "{{ruleId}}"
+              ]
+            },
+            "description": "Geçici kuralın adını günceller; faz ve o fazdaki tüm kural ID'leri sıralama isteği için kaydedilir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const id = Number(pm.collectionVariables.get(\"ruleId\"));",
+                  "const rule = body.rules.find(item => item.id === id);",
+                  "if (rule) {",
+                  "  pm.collectionVariables.set(\"rulePhase\", rule.phase);",
+                  "  pm.collectionVariables.set(\"phaseRuleIds\", JSON.stringify(body.rules.filter(item => item.phase === rule.phase).map(item => item.id)));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reorder phase rules",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ruleIds\": {{phaseRuleIds}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}/phases/{{rulePhase}}/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}",
+                "phases",
+                "{{rulePhase}}",
+                "order"
+              ]
+            },
+            "description": "Seçilen fazdaki bütün kuralları verilen sıraya dizer. Body, önceki Update rule yanıtından otomatik hazırlanır."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable rule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}/rules/{{ruleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}",
+                "rules",
+                "{{ruleId}}"
+              ]
+            },
+            "description": "Geçici kuralı taslaktan siler."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish rule set",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}",
+                "publish"
+              ]
+            },
+            "description": "Geçerli taslağı ACTIVE durumuna geçirir ve önceki aktif seti geçmişe alır."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status is ACTIVE\", () => pm.expect(pm.response.json().status).to.eql(\"ACTIVE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable draft",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/drafts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "drafts"
+              ]
+            },
+            "description": "Taslak iptal endpoint'ini göstermek için ikinci bir DRAFT oluşturur ve ruleSetId değerini günceller."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"ruleSetId\", String(body.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel draft",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pricing/rule-sets/{{ruleSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pricing",
+                "rule-sets",
+                "{{ruleSetId}}"
+              ]
+            },
+            "description": "DRAFT durumundaki kural setini iptal edip siler."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

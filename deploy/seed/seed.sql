@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Nabiz seed veri seti  (F3 perf butcesi + F4 vitrin + F7 gun sonu raporu icin)
 -- ----------------------------------------------------------------------------
--- Bu dosya SEMA URETMEZ; sema Flyway'in (V1..V5), ddl-auto: validate. Burasi
+-- Bu dosya SEMA URETMEZ; sema Flyway'in tek V1 baseline'i, ddl-auto: validate. Burasi
 -- yalnizca satir uretir. Idempotency ve "sema hazir mi" beklemesi
 -- seed-entrypoint.sh'da; bu dosya saf INSERT, tek transaction'da calisir.
 --

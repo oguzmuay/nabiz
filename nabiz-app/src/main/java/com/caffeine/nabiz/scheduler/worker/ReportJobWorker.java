@@ -4,7 +4,7 @@ import com.caffeine.nabiz.config.ReportingProperties;
 import com.caffeine.nabiz.model.dto.report.ProductResult;
 import com.caffeine.nabiz.model.dto.report.ReportClaim;
 import com.caffeine.nabiz.model.dto.report.ReportProductSummary;
-import com.caffeine.nabiz.port.report.ProductEnricher;
+import com.caffeine.nabiz.adapter.report.ProductEnricher;
 import com.caffeine.nabiz.store.ReportJobStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 public class ReportJobWorker {
 
     private static final Logger log = LoggerFactory.getLogger(ReportJobWorker.class);
+    private static final int PROGRESS_BATCH_SIZE = 50;
 
     private final ReportJobStore jobStore;
     private final ProductEnricher productEnricher;
@@ -46,9 +47,10 @@ public class ReportJobWorker {
                 return;
             }
             Set<Long> completedProductIds = jobStore.findCompletedProductIds(claim.reportId());
+            ProgressTracker progressTracker = new ProgressTracker(claim);
             CompletableFuture<?>[] tasks = summaries.stream()
                     .filter(summary -> !completedProductIds.contains(summary.productId()))
-                    .map(summary -> enrichAndPersist(claim, summary))
+                    .map(summary -> enrichAndPersist(claim, summary, progressTracker))
                     .toArray(CompletableFuture[]::new);
 
             CompletableFuture.allOf(tasks).join();
@@ -62,11 +64,16 @@ public class ReportJobWorker {
     }
 
     private CompletableFuture<Void> enrichAndPersist(ReportClaim claim,
-                                                     ReportProductSummary summary) {
+                                                     ReportProductSummary summary,
+                                                     ProgressTracker progressTracker) {
         return CompletableFuture.supplyAsync(() -> enrichWithBulkhead(summary), executor)
                 .orTimeout(properties.itemTimeout().toMillis(), TimeUnit.MILLISECONDS)
                 .exceptionally(exception -> ProductResult.failed(summary, exception))
-                .thenAcceptAsync(result -> jobStore.saveResult(claim, result), executor);
+                .thenAcceptAsync(result -> {
+                    if (jobStore.saveResult(claim, result)) {
+                        progressTracker.itemPersisted();
+                    }
+                }, executor);
     }
 
     private ProductResult enrichWithBulkhead(ReportProductSummary summary) {
@@ -81,6 +88,27 @@ public class ReportJobWorker {
         } finally {
             if (acquired) {
                 enrichmentBulkhead.release();
+            }
+        }
+    }
+
+    // Kalem transaction'lari ayni report satirini guncellerse PostgreSQL'de hot-row
+    // kuyrugu olusur. Tek tracker, her 50 kalemde bir COUNT/heartbeat yazar; final
+    // kesin COUNT ise ReportJobStore.complete icinde yapilir.
+    private final class ProgressTracker {
+
+        private final ReportClaim claim;
+        private int persistedSinceLastFlush;
+
+        private ProgressTracker(ReportClaim claim) {
+            this.claim = claim;
+        }
+
+        private synchronized void itemPersisted() {
+            persistedSinceLastFlush++;
+            if (persistedSinceLastFlush == PROGRESS_BATCH_SIZE) {
+                jobStore.refreshProgress(claim);
+                persistedSinceLastFlush = 0;
             }
         }
     }

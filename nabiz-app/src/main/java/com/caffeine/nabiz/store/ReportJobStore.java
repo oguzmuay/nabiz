@@ -94,14 +94,22 @@ public class ReportJobStore {
                 result.errorCode(),
                 result.errorMessage(),
                 claim.runToken());
-        if (inserted == 1) {
-            reportRepository.refreshProgress(claim.reportId(), claim.runToken());
-        }
         return inserted == 1;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean refreshProgress(ReportClaim claim) {
+        return reportRepository.refreshProgress(
+                claim.reportId(), claim.runToken()) == 1;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public boolean complete(ReportClaim claim) {
+        // allOf.join() butun kalem transaction'larinin donmesini bekledi. Bu tek
+        // COUNT final degeri kesinlestirir; 500 paralel stale COUNT birbirini ezmez.
+        if (reportRepository.refreshProgress(claim.reportId(), claim.runToken()) != 1) {
+            return false;
+        }
         if (reportRepository.completeIfOwned(claim.reportId(), claim.runToken()) != 1) {
             return false;
         }

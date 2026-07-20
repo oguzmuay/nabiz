@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.config;
 
-import com.caffeine.nabiz.pricing.PricingEngine;
+import com.caffeine.nabiz.pricing.engine.PricingEngine;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

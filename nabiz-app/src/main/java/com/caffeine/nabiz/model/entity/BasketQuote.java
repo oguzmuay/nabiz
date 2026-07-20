@@ -1,5 +1,6 @@
 package com.caffeine.nabiz.model.entity;
 
+import com.caffeine.nabiz.pricing.result.AdjustmentScope;
 import jakarta.persistence.Column;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -87,7 +88,7 @@ public class BasketQuote extends BaseEntity {
     public void addAdjustment(
             int order,
             String ruleName,
-            com.caffeine.nabiz.pricing.AdjustmentScope scope,
+            AdjustmentScope scope,
             BasketItem item,
             BigDecimal amount,
             BigDecimal resultingAmount) {

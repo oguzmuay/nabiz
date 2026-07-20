@@ -1,14 +1,11 @@
 package com.caffeine.nabiz.service;
 
-import com.caffeine.nabiz.cache.BasketQuoteCache;
 import com.caffeine.nabiz.model.entity.BasketQuote;
 import com.caffeine.nabiz.model.entity.BasketQuoteAdjustment;
 import com.caffeine.nabiz.model.entity.BasketQuoteLine;
 import com.caffeine.nabiz.model.dto.basket.BasketQuoteDetails;
-import com.caffeine.nabiz.model.dto.basket.BasketQuoteSnapshot;
-import com.caffeine.nabiz.pricing.AdjustmentScope;
+import com.caffeine.nabiz.pricing.result.AdjustmentScope;
 import com.caffeine.nabiz.repository.BasketQuoteRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,18 +20,9 @@ import java.util.stream.Collectors;
 public class BasketQuoteService {
 
     private final BasketQuoteRepository quoteRepository;
-    private final BasketQuoteCache quoteCache;
 
-    public BasketQuoteService(BasketQuoteRepository quoteRepository, BasketQuoteCache quoteCache) {
+    public BasketQuoteService(BasketQuoteRepository quoteRepository) {
         this.quoteRepository = quoteRepository;
-        this.quoteCache = quoteCache;
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<BasketQuoteSnapshot> findCurrent(long basketId) {
-        return quoteRepository.findCurrentKeyByBasketId(basketId).map(key ->
-                quoteCache.get(key.getBasketId(), key.getPricingRevision(), key.getRuleSetVersionId())
-                        .orElseGet(() -> loadAndCache(key.getQuoteId())));
     }
 
     @Transactional(readOnly = true)
@@ -95,17 +83,4 @@ public class BasketQuoteService {
                 adjustment.getResultingAmount());
     }
 
-    private BasketQuoteSnapshot loadAndCache(long quoteId) {
-        BasketQuote quote = quoteRepository.findById(quoteId)
-                .orElseThrow(() -> new EntityNotFoundException("Sepet fiyat teklifi bulunamadı: " + quoteId));
-        BasketQuoteSnapshot snapshot = new BasketQuoteSnapshot(
-                quote.getId(),
-                quote.getBasket().getId(),
-                quote.getPricingRevision(),
-                quote.getRuleSetVersionId(),
-                quote.getInitialTotal(),
-                quote.getFinalTotal());
-        quoteCache.put(snapshot);
-        return snapshot;
-    }
 }

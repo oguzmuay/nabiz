@@ -5,7 +5,7 @@ import com.caffeine.nabiz.model.ReportItemStatus;
 import com.caffeine.nabiz.model.dto.report.ProductResult;
 import com.caffeine.nabiz.model.dto.report.ReportClaim;
 import com.caffeine.nabiz.model.dto.report.ReportProductSummary;
-import com.caffeine.nabiz.port.report.ProductEnricher;
+import com.caffeine.nabiz.adapter.report.ProductEnricher;
 import com.caffeine.nabiz.store.ReportJobStore;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +56,7 @@ class ReportJobWorkerTest {
         assertThat(elapsed).isLessThan(Duration.ofSeconds(10));
         verify(store).initializeTotal(any(), org.mockito.ArgumentMatchers.eq(500));
         verify(store, org.mockito.Mockito.times(500)).saveResult(any(), any());
+        verify(store, org.mockito.Mockito.times(10)).refreshProgress(any());
         verify(store).complete(any());
     }
 

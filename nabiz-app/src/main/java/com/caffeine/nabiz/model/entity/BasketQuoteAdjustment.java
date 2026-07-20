@@ -1,6 +1,6 @@
 package com.caffeine.nabiz.model.entity;
 
-import com.caffeine.nabiz.pricing.AdjustmentScope;
+import com.caffeine.nabiz.pricing.result.AdjustmentScope;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
