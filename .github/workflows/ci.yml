@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [ci, main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53bebc0eb694f8f29c4c
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@a816164f708b5c20a90b5b039d7d2be44d20b83a
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build with Maven
+        run: ./mvnw -B verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@6f5a6bb58bb2ec711d2ba0e96c62bac2d6e386c7
+        with:
+          name: test-reports
+          path: |
+            **/target/surefire-reports/*.xml
+            **/target/failsafe-reports/*.xml
